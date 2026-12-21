@@ -1,8 +1,9 @@
+import { Horizon } from "./Horizon.jsx";
 import { enterStop, frameStop } from "./Walk.js";
 import React, { useState, useEffect, useRef, Component } from "react";
 import { createRoot } from "react-dom/client";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Sky, Html } from "@react-three/drei";
+import { OrbitControls, Html } from "@react-three/drei";
 import "./style.css";
 import Landscape, { Estate } from "./Landscape.jsx";
 import Services from "./Services.jsx";
@@ -156,7 +157,7 @@ const chapters = {
     ],
   ],
 };
-function Scene({ walk, selected, choose, motion, fr, progress }) {
+function Scene({ walk, selected, choose, motion, fr, progress, software }) {
   const path = useRef(),
     controls = useRef(),
     focused = useRef(false);
@@ -189,8 +190,10 @@ function Scene({ walk, selected, choose, motion, fr, progress }) {
     if (!selected) {
       if (focused.current || camera.userData.mobile !== mobile) {
         const k = focused.current && motion ? 1 - Math.exp(-dt * 5) : 1;
-        const target = mobile ? { x: 0, y: 30, z: 23 } : { x: 7, y: 18, z: 26 };
-        controls.current.target.lerp({ x: 0, y: 0, z: 0 }, k);
+        const target = mobile
+          ? { x: 0, y: 30, z: 23 }
+          : { x: 7, y: 13.4, z: 27 };
+        controls.current.target.lerp({ x: 0, y: mobile ? 0 : 1.65, z: 0 }, k);
         camera.position.lerp(target, k);
         controls.current.update();
         if (Math.abs(camera.position.y - target.y) < 0.05)
@@ -228,13 +231,13 @@ function Scene({ walk, selected, choose, motion, fr, progress }) {
     <>
       <color attach="background" args={["#e7c9a0"]} />
       {walk < 0 && <fog attach="fog" args={["#ffdbad", 29, 59]} />}
-      <Sky sunPosition={[-16, 10, -14]} turbidity={7} rayleigh={2} />
-      <ambientLight intensity={0.19} />
-      <hemisphereLight args={["#d6e5ff", "#715c43", 1.46]} />
+      <Horizon />
+      <ambientLight intensity={0.11} />
+      <hemisphereLight args={["#d6e5ff", "#715c43", 1.14]} />
       <directionalLight
         position={[-16, 10, -14]}
         color="#ffcb88"
-        intensity={5.3}
+        intensity={4.5}
         castShadow
         shadow-camera-left={-18}
         shadow-camera-right={18}
@@ -242,8 +245,8 @@ function Scene({ walk, selected, choose, motion, fr, progress }) {
         shadow-camera-bottom={-18}
         shadow-normalBias={0.023}
         shadow-bias={-0.0002}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={software ? 1024 : 2048}
+        shadow-mapSize-height={software ? 1024 : 2048}
       />
       <Landscape motion={motion} />
       {walk >= 0 && (
@@ -254,10 +257,10 @@ function Scene({ walk, selected, choose, motion, fr, progress }) {
           color="#ff9b39"
         />
       )}
-      {walk >= 0 && <fog attach="fog" args={["#ffdbb1", 6, 32]} />}
+      {walk >= 0 && <fog attach="fog" args={["#ffdbb1", 4, 25]} />}
       <pointLight
         position={[-6, 1.91, 5.1]}
-        intensity={6}
+        intensity={3.8}
         distance={4.6}
         color="#ffad54"
       />
@@ -786,6 +789,7 @@ function App() {
                     dpr={[1, 1.5]}
                   >
                     <Scene
+                      software={gpu === "software"}
                       walk={walk}
                       selected={selected}
                       choose={select}

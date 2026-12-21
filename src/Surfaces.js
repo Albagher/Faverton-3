@@ -34,7 +34,7 @@ export function canopy(rand) {
   return { map, alphaTest: 0.39, side: T.DoubleSide, roughness: 0.91 };
 }
 
-export function meadow(rand) {
+export function meadow(rand, grassMaps) {
   // Bake soft contact shading in ground coordinates, including the main foundations.
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 1024;
@@ -73,7 +73,11 @@ export function meadow(rand) {
   noise.minFilter = T.LinearMipmapLinearFilter;
   noise.generateMipmaps = true;
   noise.needsUpdate = true;
-  const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  const mat = new T.MeshStandardMaterial({
+    ...grassMaps,
+    vertexColors: true,
+    roughness: 1,
+  });
   mat.userData.noise = noise;
   mat.userData.shade = shade;
   mat.onBeforeCompile = (s) => {
@@ -83,7 +87,7 @@ export function meadow(rand) {
       "varying vec2 field;\n" +
       s.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nfield=position.xz;",
+        "#include <begin_vertex>\nfield=position.xz;vMapUv=field*.26;vNormalMapUv=vMapUv;vRoughnessMapUv=vMapUv;",
       );
     s.fragmentShader =
       "varying vec2 field; uniform sampler2D grain,shade;\n" +
@@ -98,7 +102,7 @@ export function meadow(rand) {
       float lane=abs(abs(field.y)-2.8-.34*cos(field.x*.72));
       if(abs(field.x)<10.)road=min(road,lane+.19);
       float verge=road+.12*(tuft-.5)+.07*(fleck-.5);
-      vec3 grass=diffuseColor.rgb*(.55+.6*patchiness+.34*tuft)*mix(vec3(.68,.85,.82),vec3(1.37,1.08,.93),patchiness);
+      vec3 grass=diffuseColor.rgb*vec3(6.,5.,8.)*(.55+.6*patchiness+.34*tuft)*mix(vec3(.68,.85,.82),vec3(1.37,1.08,.93),patchiness);
       vec3 gravel=vec3(.52,.362,.202)*(.72+.38*tuft+.25*patchiness);
       diffuseColor.rgb=mix(gravel,grass,smoothstep(.48,.69,verge))*(.62+.76*fleck)*texture2D(shade,field/32.+.5).r;
     `,
@@ -173,36 +177,6 @@ export function riverMirror(river) {
   return mirror;
 }
 
-// Grain runs along the longest local axis of each beam or plank.
-export function timber(mat) {
-  mat.onBeforeCompile = (s) => {
-    s.vertexShader =
-      "varying vec3 plank;\n" +
-      s.vertexShader.replace(
-        "#include <begin_vertex>",
-        `
-      #include <begin_vertex>
-      vec3 dims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-      vec3 point=position*dims;
-      plank=dims.x>max(dims.y,dims.z)?point:(dims.y>dims.z?point.yxz:point.zyx);
-      plank+=instanceMatrix[3].xyz;
-    `,
-      );
-    s.fragmentShader =
-      "varying vec3 plank;\n" +
-      s.fragmentShader.replace(
-        "#include <color_fragment>",
-        `
-      #include <color_fragment>
-      float ring=length(plank.yz+vec2(.01*sin(plank.x*4.),.023*sin(plank.x*2.)));
-      float cuts=sin(ring*178.+sin(39.*ring)*2.5);
-      float board=.86+.11*sin(plank.y*15.+plank.z*9.);
-      diffuseColor.rgb*=board+cuts*.115/(1.+200.*fwidth(ring));
-    `,
-      );
-  };
-}
-
 // A small, depth-tested halo shares one texture across the lanterns.
 export function lanternHalo() {
   const canvas = document.createElement("canvas");
@@ -220,27 +194,4 @@ export function lanternHalo() {
     transparent: true,
     depthWrite: false,
   });
-}
-
-export function limestone(mat) {
-  mat.onBeforeCompile = (s) => {
-    s.vertexShader =
-      "varying vec3 stone;\n" +
-      s.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\n stone=(instanceMatrix*vec4(position,1.)).xyz;",
-      );
-    s.fragmentShader =
-      "varying vec3 stone;\n" +
-      s.fragmentShader.replace(
-        "#include <color_fragment>",
-        `
-      #include <color_fragment>
-      vec2 uv=stone.xz+stone.y;
-      float grain=fract(sin(dot(floor(uv*380.),vec2(12.9898,78.233)))*43758.5453);
-      float vein=sin(uv.x*56.+uv.y*34.+sin(uv.y*61.)*.75);
-      diffuseColor.rgb*=.79+.1*vein+.34*grain;
-    `,
-      );
-  };
 }

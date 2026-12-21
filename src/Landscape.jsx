@@ -1,17 +1,10 @@
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import {
-  canopy,
-  meadow,
-  riverMirror,
-  timber,
-  lanternHalo,
-  limestone,
-} from "./Surfaces.js";
+import { canopy, meadow, riverMirror, lanternHalo } from "./Surfaces.js";
 import React, { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { useThree } from "@react-three/fiber";
+import { Environment } from "@react-three/drei";
+import { useScans, projectSurface, Pavilion, Contacts } from "./Materials.jsx";
 
 const sin = Math.sin,
   cos = Math.cos,
@@ -27,7 +20,7 @@ const wood = "#8b5135",
   slate = "#344452",
   leaf = "#598232",
   steel = "#bbc7bb";
-function build(zone) {
+function build(zone, scans) {
   let seed = 1234;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const root = new T.Group(),
@@ -35,7 +28,9 @@ function build(zone) {
     dummy = new T.Object3D();
   const shapes = {
     box: new T.BoxGeometry(),
+    handle: new T.TorusGeometry(0.036, 0.008, 8, 24, Math.PI),
     stone: new RoundedBoxGeometry(1, 1, 1, 1, 0.095),
+    maple: new T.PlaneGeometry(1, 1, 1, 2),
     crown: new T.PlaneGeometry(1, 1, 3, 3),
     round: new T.SphereGeometry(0.5, 8, 5),
     post: new T.CylinderGeometry(0.5, 0.5, 1, 12),
@@ -54,30 +49,48 @@ function build(zone) {
     dummy.rotation.set(rx, ry, rz, type === "post" ? "YXZ" : "XYZ");
     dummy.updateMatrix();
     const material =
-      color === wood
-        ? "timber"
-        : type === "crown"
-          ? "crown"
-          : ["glass", "solar", "light", "foliage"].includes(color)
-            ? color
-            : "base";
+      color === "#493529" || color === "#524032"
+        ? "bark"
+        : type === "maple"
+          ? "maple"
+          : color === wood
+            ? "timber"
+            : type === "crown"
+              ? "crown"
+              : ["glass", "solar", "light", "foliage"].includes(color)
+                ? color
+                : "base";
     const key = type + material;
     const batch = (batches[key] ??= { type, material, items: [] });
     batch.items.push([
       dummy.matrix.clone(),
       new T.Color(
-        material === "timber" || material === "base" || material === "crown"
-          ? color
-          : material === "foliage"
-            ? [leaf, "#849b39", "#315d35", "#a5ad43"][Math.floor(rand() * 4)]
-            : "white",
+        material === "timber"
+          ? "#efdfd2"
+          : material === "bark"
+            ? "#b59a86"
+            : material === "maple" ||
+                material === "base" ||
+                material === "crown"
+              ? color
+              : material === "foliage"
+                ? [leaf, "#849b39", "#315d35", "#a5ad43"][
+                    Math.floor(rand() * 4)
+                  ]
+                : "white",
       ),
     ]);
   }
   const box = (...a) => add("box", ...a),
     post = (...a) => add("post", ...a),
     ball = (...a) => add("round", ...a);
+  // Give foreground branches their own seed so extra leaves never move the estate.
+  let branchSeed = 24681;
+  const next = () =>
+    (branchSeed = (branchSeed * 16807) % 2147483647) / 2147483647;
   function tree(x, z, s) {
+    // Retain the foreground frame without obscuring the lower farm at the arrival angle.
+    if (z > 13 && x > -6 && x < 12) s *= 0.52;
     const y = height(x, z);
     const c = new T.Color(
       ["#b7341d", "#c65c20", "#3c5037", "#dd8b27", "#71251b", "#9a3020"][
@@ -106,6 +119,45 @@ function build(zone) {
           a,
           0,
         );
+      const near = x > -12 && x < 10 && z > 1.8 && z < 12;
+      if (near) {
+        for (let l = 0; l < (x < 1 ? 9 : 4); l++) {
+          const az = next() * pi * 2;
+          const length = (0.37 + next() * 0.42) * s;
+          const dx = sin(az) * length,
+            dz = cos(az) * length;
+          add(
+            "post",
+            u + dx * 0.5,
+            h + 0.08 * s,
+            v + dz * 0.5,
+            0.006 * s,
+            length * 0.88,
+            0.006 * s,
+            "#524032",
+            pi * 0.42,
+            az,
+          );
+          for (let k = 0; k < 8; k++) {
+            const t = 0.28 + 0.1 * k;
+            const width = (0.155 + next() * 0.142) * s;
+            const color = c.clone().multiplyScalar(0.96 + next() * 0.94);
+            add(
+              "maple",
+              u + dx * t + (0.5 - next()) * 0.18 * s,
+              h + t * 0.19 * s + (0.5 - next()) * 0.24 * s,
+              v + dz * t + (0.5 - next()) * 0.18 * s,
+              width,
+              width * 1.14,
+              width,
+              color,
+              -0.25 - next() * 1.25,
+              az,
+              next() * pi * 2,
+            );
+          }
+        }
+      }
       const tint = c.clone().multiplyScalar(1.58 - i * 0.065 + rand() * 0.43);
       for (let j = 0; j < 3; j++)
         add(
@@ -113,8 +165,8 @@ function build(zone) {
           u,
           h,
           v,
-          1.24 * s * spread,
-          1.27 * s,
+          (near ? 0.87 : 1.24) * s * spread,
+          (near ? 0.86 : 1.27) * s,
           s,
           tint,
           -0.28 - j * 0.48,
@@ -188,7 +240,7 @@ function build(zone) {
     }
     geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     geo.computeVertexNormals();
-    const terrain = new T.Mesh(geo, meadow(rand));
+    const terrain = new T.Mesh(geo, meadow(rand, scans.Grass004));
     terrain.receiveShadow = true;
     root.add(terrain);
     for (let i = 0; i < 360; i++) {
@@ -252,7 +304,7 @@ function build(zone) {
           "foliage",
           rand() * 0.38,
         );
-      if (i % 7 === 0)
+      if (i % 7 === 0 && z < 5)
         ball(x, y + 0.2, z, 0.085, 0.075, 0.09, i % 2 ? cream : "#ffba25");
     }
     for (let i = 0; i < 130; i++) {
@@ -325,7 +377,7 @@ function build(zone) {
             0.299,
             0.157,
             0.32,
-            new T.Color("#67594c").multiplyScalar(0.6 + rand() * 0.78),
+            new T.Color("#998877").multiplyScalar(0.6 + rand() * 0.78),
           );
         add(
           "crown",
@@ -338,6 +390,43 @@ function build(zone) {
           i % 4 ? "#73432c" : "#a32a13",
           -0.7,
           rand() * 4,
+        );
+      }
+    }
+    // Plant pockets behind the coping stones, with irregular boulders and maple seedlings.
+    for (let i = 0; i < 120; i++) {
+      const side = i % 2,
+        x = -0.6 - next() * (side ? 2.36 : 8.4);
+      const z = side ? 7.22 - next() * 0.73 : 9.33 + next() * 0.47;
+      const scale = 0.18 + next() * 0.46;
+      if (i % 3 === 0)
+        add(
+          "rock",
+          x,
+          scale * 0.33,
+          z,
+          scale,
+          scale * 0.9,
+          scale * 1.25,
+          "#bcae91",
+          next(),
+          next(),
+        );
+      for (let j = 0; j < 12; j++) {
+        const a = j * 2.4,
+          r = next() * 0.23;
+        add(
+          "maple",
+          x + r * sin(a),
+          0.28 + scale * 0.48 - r,
+          z + r * cos(a),
+          0.31,
+          0.26,
+          0.23,
+          i % 4 ? "#778035" : "#a83f15",
+          -0.4 - next(),
+          a,
+          next() * 2,
         );
       }
     }
@@ -354,7 +443,7 @@ function build(zone) {
         root.add(glow);
         for (let band = 0; band < 6; band++)
           post(x, 0.965 + 0.056 * band, z, 0.215, 0.009, 0.215, "#63432c");
-        add("cone", x, 1.34, z, 0.4, 0.15, 0.4, slate);
+        add("cone", x, 1.34, z, 0.4, 0.15, 0.4, "#312924");
         for (let j = 0; j < 4; j++)
           post(
             x + 0.105 * cos((j * pi) / 2),
@@ -491,38 +580,14 @@ function build(zone) {
   if (zone === "culture") {
     box(0, 0.13, 0.42, 5.8, 0.26, 4.15, wood);
     for (let i = 0; i < 32; i++)
-      box(i * 0.18 - 2.8, 0.27, 1.9, 0.165, 0.04, 1.15, "#d39b61");
+      box(i * 0.18 - 2.8, 0.27, 1.9, 0.165, 0.04, 1.15, wood);
     for (const j of [-1, 1]) {
       if (j < 0) box(0, 1.24, -1.31, 5, 2, 0.04, "glass");
       else
         for (const side of [-1, 1])
           box(side * 1.5, 1.24, 1.31, 2, 2, 0.04, "glass");
       box(2.5 * j, 1.24, 0, 0.04, 2, 2.62, "glass");
-      for (let i = -5; i <= 5; i++)
-        if (j < 0 || i !== 0)
-          box(i * 0.5, 1.3, 1.38 * j, 0.09, 2.15, 0.12, wood);
-      for (let i = -3; i <= 3; i++)
-        box(2.55 * j, 1.3, i * 0.42, 0.09, 2.15, 0.1, wood);
-      box(0, 2.23, j * 1.47, 5.5, 0.07, 0.07, "light");
-      box(j, 0.84, 0, 1.66, 0.08, 0.58, wood);
-      for (let i = -1; i <= 1; i++)
-        for (const v of [-1, 1]) {
-          box(j + i * 0.58, 0.64, v * 0.58, 0.39, 0.082, 0.36, "#586253");
-          for (const u of [-0.155, 0.155])
-            for (const w of [-0.14, 0.14])
-              box(
-                j + i * 0.58 + u,
-                0.454,
-                v * 0.58 + w,
-                0.035,
-                0.317,
-                0.035,
-                wood,
-              );
-          for (const u of [-0.16, 0.16])
-            box(j + i * 0.58 + u, 0.837, v * 0.74, 0.035, 0.42, 0.04, wood);
-          box(j + i * 0.58, 0.987, v * 0.74, 0.39, 0.145, 0.05, wood);
-        }
+      box(0, 2.185, j * 1.45, 5.25, 0.025, 0.042, "light");
     }
     // Open entrance with exposed rafters and a continuous timber floor.
     for (let i = -13; i <= 13; i++)
@@ -530,12 +595,23 @@ function build(zone) {
     for (let i = -5; i <= 5; i++)
       box(i * 0.46, 2.19, 0, 0.087, 0.17, 2.75, wood);
     for (const x of [-1, 1]) {
-      for (const v of [-0.65, 0.65])
-        box(x + v, 0.55, 0, 0.09, 0.55, 0.49, wood);
       for (const v of [-0.5, 0.5]) {
         box(x + v, 0.891, 0, 0.29, 0.02, 0.22, cream);
-        post(x + v + 0.19, 0.936, 0.04, 0.085, 0.12, 0.085, "#446558");
+        post(x + v + 0.19, 0.937, 0.04, 0.085, 0.12, 0.085, "#446558");
         post(x + v + 0.19, 0.996, 0.04, 0.072, 0.005, 0.072, "#332315");
+        add(
+          "handle",
+          x + v + 0.228,
+          0.937,
+          0.04,
+          1,
+          1,
+          1,
+          "#446558",
+          0,
+          0,
+          -pi / 2,
+        );
         box(x + v, 0.903, 0.047, 0.175, 0.009, 0.012, "#ad642c");
         for (let j = 0; j < 6; j++)
           box(
@@ -702,6 +778,9 @@ function build(zone) {
   for (const { type, material, items } of Object.values(batches)) {
     const mat = new T.MeshStandardMaterial(
       {
+        timber: scans.Wood003,
+        bark: scans.Bark001,
+        maple: { ...scans.LeafSet010, alphaTest: 0.47, side: T.DoubleSide },
         crown: type === "crown" ? canopy(rand) : undefined,
         glass: {
           color: "#598e94",
@@ -719,8 +798,33 @@ function build(zone) {
         },
       }[material],
     );
-    if (type === "stone") limestone(mat);
-    if (material === "timber") timber(mat);
+    if (type === "stone" || type === "rock") {
+      Object.assign(mat, scans.Rock001);
+      mat.color.setScalar(3.65);
+      projectSurface(mat, false);
+    }
+    if (material === "timber") projectSurface(mat, true);
+    if (material === "maple") {
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.wind = wind;
+        shader.vertexShader =
+          "uniform float wind;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            `
+          #include <begin_vertex>
+          transformed.z+=.14*abs(position.x)+.075*sin(wind*1.2+instanceMatrix[3].x*4.)*(position.y+.5);
+        `,
+          );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `
+          vec3 leafScan=texture2D(map,vMapUv).rgb;
+          diffuseColor.rgb*=vec3(.23+2.25*leafScan.g);
+        `,
+        );
+      };
+    }
     if (material === "foliage" || material === "crown")
       mat.onBeforeCompile = (s) => {
         s.uniforms.wind = wind;
@@ -736,7 +840,8 @@ function build(zone) {
       mesh.setMatrixAt(i, m);
       mesh.setColorAt(i, c);
     });
-    mesh.castShadow = material !== "glass" && material !== "foliage";
+    mesh.castShadow =
+      material !== "glass" && material !== "foliage" && material !== "maple";
     mesh.receiveShadow = true;
     root.add(mesh);
   }
@@ -744,7 +849,8 @@ function build(zone) {
   return root;
 }
 export function Estate({ zone, motion }) {
-  const model = useMemo(() => build(zone), [zone]);
+  const scans = useScans();
+  const model = useMemo(() => build(zone, scans), [zone, scans]);
   useFrame((_, dt) => {
     if (motion) model.userData.wind.value += dt * 1.7;
   });
@@ -757,7 +863,7 @@ export function Estate({ zone, motion }) {
         if (o.isMesh) resources.add(o.geometry);
         resources.add(o.material);
         for (const texture of [
-          o.material.map,
+          o.material.map?.isCanvasTexture ? o.material.map : null,
           o.material.userData.noise,
           o.material.userData.shade,
         ])
@@ -767,7 +873,17 @@ export function Estate({ zone, motion }) {
     },
     [model],
   );
-  return <primitive object={model} />;
+  return (
+    <>
+      <primitive object={model} />
+      {zone === "culture" && (
+        <>
+          <Pavilion />
+          <Contacts />
+        </>
+      )}
+    </>
+  );
 }
 function Rotor({ motion, x, z, water = false }) {
   const ref = useRef();
@@ -838,22 +954,12 @@ function Stream({ motion }) {
   return <primitive object={mirror} />;
 }
 export default function Landscape({ motion }) {
-  const { gl, scene } = useThree();
-  React.useEffect(() => {
-    const gen = new T.PMREMGenerator(gl),
-      room = new RoomEnvironment(),
-      env = gen.fromScene(room, 0.05);
-    scene.environment = env.texture;
-    scene.environmentIntensity = 0.25;
-    room.dispose();
-    gen.dispose();
-    return () => {
-      scene.environment = null;
-      env.dispose();
-    };
-  }, [gl, scene]);
   return (
     <>
+      <Environment
+        files="/materials/DayEnvironmentHDRI016_1K_HDR.exr"
+        environmentIntensity={0.47}
+      />
       <Estate motion={motion} />
       <Stream motion={motion} />
       <Rotor motion={motion} x={-9} z={-8} />
