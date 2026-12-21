@@ -25,3 +25,13 @@ Avec SwiftShader et llvmpipe, les animations sont réduites par défaut pour lim
 Surfaces.js generates leaf cutouts, ground grain and a soft foundation shadow mask in the browser. The mask uses world coordinates. Update its footprints when moving buildings. A 512 × 512 Three.js Reflector renders the opposite bank and bridge. When the camera is stationary, the reflection updates at most ten times per second while the ripple shader runs on every animated frame. The sun direction in the water shader follows the directional light in main.jsx. Keep both in sync when changing the time of day.
 
 Surfaces.js génère dans le navigateur les découpes du feuillage, le grain du sol et les ombres de contact. Les empreintes de ce masque sont en coordonnées monde et doivent suivre les déplacements des bâtiments. Un Reflector de Three.js de 512 × 512 pixels restitue la rive opposée et le pont. À caméra fixe, le reflet est recalculé au maximum dix fois par seconde et les rides évoluent à chaque image animée. En cas de changement d’heure, ajuster ensemble la direction du soleil dans le shader de l’eau et celle de la lumière dans main.jsx.
+
+## Pavilion walk / Promenade au pavillon
+
+Select **Walk the farm** in the 3D overview. Each button advances one stop, from the stone lane to the terrace and into the seminar room. Overview exits at any point. The illustrated map retains its original five destinations. The recording informed the palette and movement only. All new geometry, leaf textures, lantern halos and surface details are generated locally.
+
+In **Visiter à pied**, chaque clic avance d’une étape, de l’allée pavée à la terrasse puis à la salle de formation. **Vue générale** permet de quitter la promenade à tout moment. La carte illustrée conserve ses cinq destinations. La vidéo a servi de référence pour les couleurs et les déplacements. La géométrie, les textures des feuilles, les halos et les détails de surface sont générés localement.
+
+Walk.js stores eye and target curves in world coordinates. Reduced motion skips interpolation. Run `node --test tests/walk.test.mjs` with Node 24 to check both modes and the doorway crossing.
+
+Walk.js définit les trajectoires de la caméra et du point visé en coordonnées monde. Le mode à animations réduites passe directement à chaque étape. Avec Node 24, lancer `node --test tests/walk.test.mjs` pour contrôler les deux modes et le franchissement de la porte.

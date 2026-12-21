@@ -546,3 +546,50 @@ header[hidden] {
 .world:has(.pin) .note {
   background: #14241dcc;
 }
+.walk,
+.walkBack {
+  position: absolute;
+  z-index: 7;
+  color: white;
+  font-size: 14px;
+  font-weight: 550;
+  box-shadow: 0 6px 24px #32170e47;
+  border: 1px solid #fff6;
+}
+.walk {
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #aa402a;
+  padding: 14px 22px;
+  white-space: nowrap;
+}
+.walk span {
+  margin-left: 12px;
+}
+.walkBack {
+  left: 4%;
+  top: 5%;
+  background: #291e19bd;
+}
+.walk:hover,
+.walkBack:hover {
+  background: #86301f;
+}
+.world:has(.walkBack)::after {
+  background: linear-gradient(
+    #23110a50,
+    transparent 19%,
+    transparent 80%,
+    #15080377
+  );
+}
+@media (max-width: 760px) {
+  .walk {
+    bottom: 112px;
+  }
+}
+.world:has(.pin) .walk,
+.world:has(.pin) .walkBack {
+  display: none;
+}

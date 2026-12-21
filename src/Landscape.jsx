@@ -1,4 +1,12 @@
-import { canopy, meadow, riverMirror, timber } from "./Surfaces.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import {
+  canopy,
+  meadow,
+  riverMirror,
+  timber,
+  lanternHalo,
+  limestone,
+} from "./Surfaces.js";
 import React, { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
@@ -14,7 +22,7 @@ const height = (x, z) =>
     (1.6 * sin(x * 0.32) * cos(z * 0.32) + 1.8) *
     Math.min(1, Math.abs(x - river(z)) / 6) -
   0.38 * Math.max(0, Math.min(1, 2.1 - Math.abs(x - river(z))));
-const wood = "#ac683e",
+const wood = "#8b5135",
   cream = "#ffedcd",
   slate = "#344452",
   leaf = "#598232",
@@ -27,6 +35,7 @@ function build(zone) {
     dummy = new T.Object3D();
   const shapes = {
     box: new T.BoxGeometry(),
+    stone: new RoundedBoxGeometry(1, 1, 1, 1, 0.095),
     crown: new T.PlaneGeometry(1, 1, 3, 3),
     round: new T.SphereGeometry(0.5, 8, 5),
     post: new T.CylinderGeometry(0.5, 0.5, 1, 12),
@@ -42,7 +51,7 @@ function build(zone) {
   function add(type, x, y, z, w, h, d, color, rx = 0, ry = 0, rz = 0) {
     dummy.position.set(x, y, z);
     dummy.scale.set(w, h, d);
-    dummy.rotation.set(rx, ry, rz);
+    dummy.rotation.set(rx, ry, rz, type === "post" ? "YXZ" : "XYZ");
     dummy.updateMatrix();
     const material =
       color === wood
@@ -71,7 +80,7 @@ function build(zone) {
   function tree(x, z, s) {
     const y = height(x, z);
     const c = new T.Color(
-      ["#67823d", "#859542", "#3e653e", "#a69945", "#4a7034", "#9a792f"][
+      ["#b7341d", "#c65c20", "#3c5037", "#dd8b27", "#71251b", "#9a3020"][
         Math.floor(rand() * 6)
       ],
     );
@@ -93,8 +102,9 @@ function build(zone) {
           s * 1.19,
           0.068 * s,
           "#524032",
-          0.78,
+          Math.atan2(r, 0.88 * s),
           a,
+          0,
         );
       const tint = c.clone().multiplyScalar(1.58 - i * 0.065 + rand() * 0.43);
       for (let j = 0; j < 3; j++)
@@ -191,9 +201,9 @@ function build(zone) {
         tree(x, z, 0.58 + rand() * 1.08);
     }
     for (const [x, z] of [
-      [-9, 3],
-      [-10, 7.7],
-      [-2.2, 8.6],
+      [-9.4, 2.45],
+      [-10.6, 7.3],
+      [-2.12, 6.1],
       [3, 7],
       [10, 2],
       [11, 7],
@@ -210,7 +220,13 @@ function build(zone) {
         z = rand() * 32 - 16,
         y = height(x, z),
         bank = Math.abs(x - river(z));
-      if (bank < 1.62 || Math.abs(z) < 0.75 || Math.abs(x) < 0.75) continue;
+      if (
+        (x < 1 && x > -10 && z > 7.5 && z < 9) ||
+        bank < 1.62 ||
+        Math.abs(z) < 0.75 ||
+        Math.abs(x) < 0.75
+      )
+        continue;
       if (bank < 1.95 && i % 3 === 0)
         add(
           "rock",
@@ -241,7 +257,9 @@ function build(zone) {
     }
     for (let i = 0; i < 130; i++) {
       const z = rand() * 37 - 20,
-        x = river(z) + (i % 2 ? 1 : -1) * (2.2 + rand() * 0.76);
+        // Keep the pavilion and studio clear of roots and overhanging crowns.
+        side = i % 2 && (z < 1.8 || z > 8.8) ? 1 : -1,
+        x = river(z) + side * (2.2 + rand() * 0.76);
       if (Math.abs(z) < 1.2) continue;
       if (i % 11 === 0) tree(x, z, 0.55 + rand() * 0.52);
       else
@@ -275,6 +293,92 @@ function build(zone) {
       for (let i = 0; i < 10; i++)
         post(j * (2 + i), 0.42, 9, 0.12, 0.84, 0.12, wood);
       for (const y of [0.29, 0.64]) box(j * 6.5, y, 9, 9, 0.09, 0.1, wood);
+    }
+    // Staggered limestone lane, garden edging and lanterns.
+    for (let row = 0; row < 8; row++)
+      for (let i = 0; i < 45; i++) {
+        const x = 0.4 - i * 0.218 + (row % 2) * 0.109,
+          z = 7.76 + row * 0.146;
+        add(
+          "stone",
+          x,
+          0.018,
+          z,
+          0.211,
+          0.044 + rand() * 0.013,
+          0.14,
+          new T.Color("#86796c").multiplyScalar(0.57 + 0.65 * rand()),
+          0,
+          (rand() - 0.5) * 0.045,
+        );
+      }
+    for (const z of [7.56, 9.17]) {
+      for (let i = 0; i < 30; i++) {
+        const x = -0.82 - i * 0.31;
+        if (z < 8 && x < -3) continue;
+        for (let j = 0; j < 2; j++)
+          add(
+            "stone",
+            x + j * 0.15,
+            0.096 + j * 0.165,
+            z,
+            0.299,
+            0.157,
+            0.32,
+            new T.Color("#67594c").multiplyScalar(0.6 + rand() * 0.78),
+          );
+        add(
+          "crown",
+          x,
+          0.44,
+          z,
+          0.69,
+          0.52,
+          0.45,
+          i % 4 ? "#73432c" : "#a32a13",
+          -0.7,
+          rand() * 4,
+        );
+      }
+    }
+    const halo = lanternHalo();
+    for (const x of [-1.6, -4.5, -8.4]) {
+      tree(x, 9.76, 1.14);
+      for (const z of [7.47, 8.96]) {
+        if (z < 8 && x === -4.5) continue;
+        post(x, 0.52, z, 0.103, 1.04, 0.103, "#432d23");
+        post(x, 1.11, z, 0.208, 0.32, 0.208, "light");
+        const glow = new T.Sprite(halo);
+        glow.position.set(x, 1.11, z);
+        glow.scale.setScalar(1.02);
+        root.add(glow);
+        for (let band = 0; band < 6; band++)
+          post(x, 0.965 + 0.056 * band, z, 0.215, 0.009, 0.215, "#63432c");
+        add("cone", x, 1.34, z, 0.4, 0.15, 0.4, slate);
+        for (let j = 0; j < 4; j++)
+          post(
+            x + 0.105 * cos((j * pi) / 2),
+            1.11,
+            z + 0.105 * sin((j * pi) / 2),
+            0.019,
+            0.34,
+            0.019,
+            slate,
+          );
+      }
+    }
+    for (let i = 0; i < 540; i++) {
+      const x = -rand() * 9.3,
+        z = 7.7 + rand() * 1.23;
+      ball(
+        x,
+        0.054,
+        z,
+        0.022 + rand() * 0.065,
+        0.009,
+        0.029,
+        i % 3 ? "#9b3217" : "#bc6d19",
+      );
     }
     // A-frame swings and an open-air performance deck
     for (const x of [6.8, 9.3])
@@ -389,21 +493,80 @@ function build(zone) {
     for (let i = 0; i < 32; i++)
       box(i * 0.18 - 2.8, 0.27, 1.9, 0.165, 0.04, 1.15, "#d39b61");
     for (const j of [-1, 1]) {
-      box(0, 1.24, j * 1.31, 5, 2, 0.04, "glass");
+      if (j < 0) box(0, 1.24, -1.31, 5, 2, 0.04, "glass");
+      else
+        for (const side of [-1, 1])
+          box(side * 1.5, 1.24, 1.31, 2, 2, 0.04, "glass");
       box(2.5 * j, 1.24, 0, 0.04, 2, 2.62, "glass");
       for (let i = -5; i <= 5; i++)
-        box(i * 0.5, 1.3, 1.38 * j, 0.09, 2.15, 0.12, wood);
+        if (j < 0 || i !== 0)
+          box(i * 0.5, 1.3, 1.38 * j, 0.09, 2.15, 0.12, wood);
       for (let i = -3; i <= 3; i++)
         box(2.55 * j, 1.3, i * 0.42, 0.09, 2.15, 0.1, wood);
       box(0, 2.23, j * 1.47, 5.5, 0.07, 0.07, "light");
       box(j, 0.84, 0, 1.66, 0.08, 0.58, wood);
       for (let i = -1; i <= 1; i++)
         for (const v of [-1, 1]) {
-          box(j + i * 0.58, 0.56, v * 0.58, 0.39, 0.45, 0.36, slate);
-          box(j + i * 0.58, 0.84, v * 0.74, 0.39, 0.46, 0.05, wood);
+          box(j + i * 0.58, 0.64, v * 0.58, 0.39, 0.082, 0.36, "#586253");
+          for (const u of [-0.155, 0.155])
+            for (const w of [-0.14, 0.14])
+              box(
+                j + i * 0.58 + u,
+                0.454,
+                v * 0.58 + w,
+                0.035,
+                0.317,
+                0.035,
+                wood,
+              );
+          for (const u of [-0.16, 0.16])
+            box(j + i * 0.58 + u, 0.837, v * 0.74, 0.035, 0.42, 0.04, wood);
+          box(j + i * 0.58, 0.987, v * 0.74, 0.39, 0.145, 0.05, wood);
         }
     }
-    box(0, 1.44, -1.23, 2, 1.05, 0.06, cream);
+    // Open entrance with exposed rafters and a continuous timber floor.
+    for (let i = -13; i <= 13; i++)
+      box(i * 0.19, 0.273, 0, 0.184, 0.023, 2.64, wood);
+    for (let i = -5; i <= 5; i++)
+      box(i * 0.46, 2.19, 0, 0.087, 0.17, 2.75, wood);
+    for (const x of [-1, 1]) {
+      for (const v of [-0.65, 0.65])
+        box(x + v, 0.55, 0, 0.09, 0.55, 0.49, wood);
+      for (const v of [-0.5, 0.5]) {
+        box(x + v, 0.891, 0, 0.29, 0.02, 0.22, cream);
+        post(x + v + 0.19, 0.936, 0.04, 0.085, 0.12, 0.085, "#446558");
+        post(x + v + 0.19, 0.996, 0.04, 0.072, 0.005, 0.072, "#332315");
+        box(x + v, 0.903, 0.047, 0.175, 0.009, 0.012, "#ad642c");
+        for (let j = 0; j < 6; j++)
+          box(
+            x + v - 0.04,
+            0.902,
+            -0.08 + j * 0.014,
+            0.135,
+            0.002,
+            0.003,
+            "#766453",
+          );
+      }
+      for (const z of [-1.16, 1.16])
+        box(x * 2.35, 0.76, z, 0.27, 0.95, 0.25, wood);
+      for (let i = 0; i < 10; i++)
+        box(x * 2.35, 0.44 + i * 0.066, -1.16, 0.33, 0.041, 0.33, slate);
+    }
+    for (let i = -1; i <= 1; i++) {
+      post(i * 1.33, 2.01, 0, 0.016, 0.48, 0.016, slate);
+      ball(i * 1.33, 1.78, 0, 0.36, 0.28, 0.36, "light");
+      for (let j = -4; j <= 4; j++)
+        post(
+          i * 1.33,
+          1.78 + j * 0.027,
+          0,
+          0.366 * Math.sqrt(1 - ((j * 0.027) / 0.14) ** 2),
+          0.006,
+          0.366 * Math.sqrt(1 - ((j * 0.027) / 0.14) ** 2),
+          "#78442a",
+        );
+    }
     box(0, 2.43, 0, 5.86, 0.28, 3.55, wood);
     for (const j of [-1, 1]) {
       box(0, 2.56, j * 1.78, 5.92, 0.1, 0.055, slate);
@@ -458,8 +621,6 @@ function build(zone) {
       }
     }
     cabin(-3.85, -0.35, 0.69);
-    for (let i = 0; i < 3; i++)
-      box(3.38, 0.22 + i * 0.2, -1, 0.88, 0.13, 1.4, wood);
   }
   if (zone === "stay") {
     cabin(0, 0, 1.21);
@@ -551,9 +712,14 @@ function build(zone) {
           depthWrite: false,
         },
         solar: { color: "#173f72", metalness: 0.55, roughness: 0.22 },
-        light: { emissive: "#ffbc52", emissiveIntensity: 3 },
+        light: {
+          color: "#b56c25",
+          emissive: "#ff952a",
+          emissiveIntensity: 2.3,
+        },
       }[material],
     );
+    if (type === "stone") limestone(mat);
     if (material === "timber") timber(mat);
     if (material === "foliage" || material === "crown")
       mat.onBeforeCompile = (s) => {
@@ -586,9 +752,9 @@ export function Estate({ zone, motion }) {
     () => () => {
       const resources = new Set();
       model.traverse((o) => {
-        if (!o.isMesh) return;
+        if (!o.isMesh && !o.isSprite) return;
         if (o.isInstancedMesh) o.dispose();
-        resources.add(o.geometry);
+        if (o.isMesh) resources.add(o.geometry);
         resources.add(o.material);
         for (const texture of [
           o.material.map,

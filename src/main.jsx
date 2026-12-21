@@ -1,3 +1,4 @@
+import { enterStop, frameStop } from "./Walk.js";
 import React, { useState, useEffect, useRef, Component } from "react";
 import { createRoot } from "react-dom/client";
 import { Canvas, useFrame } from "@react-three/fiber";
@@ -155,20 +156,36 @@ const chapters = {
     ],
   ],
 };
-function Scene({ selected, choose, motion, fr, progress }) {
-  const controls = useRef(),
+function Scene({ walk, selected, choose, motion, fr, progress }) {
+  const path = useRef(),
+    controls = useRef(),
     focused = useRef(false);
   useFrame(({ camera }, dt) => {
     if (!controls.current) return;
     const mobile = camera.aspect < 0.86;
     const fov =
-      mobile && !selected
-        ? Math.min(79, (2 * Math.atan(0.328 / camera.aspect) * 180) / Math.PI)
-        : 44;
+      walk >= 0
+        ? mobile
+          ? 78
+          : 60
+        : mobile && !selected
+          ? Math.min(79, (2 * Math.atan(0.328 / camera.aspect) * 180) / Math.PI)
+          : 44;
     if (camera.fov !== fov) {
-      camera.fov = fov;
+      camera.fov =
+        motion && Math.abs(camera.fov - fov) > 0.05
+          ? camera.fov + (fov - camera.fov) * (1 - Math.exp(-dt * 5))
+          : fov;
       camera.updateProjectionMatrix();
     }
+    if (walk >= 0) {
+      if (path.current?.index !== walk)
+        path.current = enterStop(camera, controls.current, walk);
+      frameStop(camera, controls.current, path.current, dt, motion);
+      focused.current = true;
+      return;
+    }
+    path.current = null;
     if (!selected) {
       if (focused.current || camera.userData.mobile !== mobile) {
         const k = focused.current && motion ? 1 - Math.exp(-dt * 5) : 1;
@@ -210,7 +227,7 @@ function Scene({ selected, choose, motion, fr, progress }) {
   return (
     <>
       <color attach="background" args={["#e7c9a0"]} />
-      <fog attach="fog" args={["#ffdbad", 29, 59]} />
+      {walk < 0 && <fog attach="fog" args={["#ffdbad", 29, 59]} />}
       <Sky sunPosition={[-16, 10, -14]} turbidity={7} rayleigh={2} />
       <ambientLight intensity={0.19} />
       <hemisphereLight args={["#d6e5ff", "#715c43", 1.46]} />
@@ -229,23 +246,44 @@ function Scene({ selected, choose, motion, fr, progress }) {
         shadow-mapSize-height={2048}
       />
       <Landscape motion={motion} />
+      {walk >= 0 && (
+        <pointLight
+          position={[-1.6, 1.15, 8.08]}
+          intensity={1.8}
+          distance={3.3}
+          color="#ff9b39"
+        />
+      )}
+      {walk >= 0 && <fog attach="fog" args={["#ffdbb1", 6, 32]} />}
+      <pointLight
+        position={[-6, 1.91, 5.1]}
+        intensity={6}
+        distance={4.6}
+        color="#ffad54"
+      />
+      <pointLight
+        position={[-5.8, 1.84, 7.23]}
+        intensity={3}
+        distance={3.5}
+        color="#ffad54"
+      />
       {zones.map((z) => (
         <group
           key={z[0]}
           position={z[5]}
           onClick={(e) => {
             e.stopPropagation();
-            choose(z);
+            if (walk < 0) choose(z);
           }}
         >
-          {!selected && (
+          {walk < 0 && !selected && (
             <Html position={[0, 2.7, 0]} zIndexRange={[4, 1]} center>
               <button
                 className="hotspot"
                 aria-label={z[fr ? 2 : 1]}
                 onClick={(e) => {
                   e.stopPropagation();
-                  choose(z);
+                  if (walk < 0) choose(z);
                 }}
               >
                 <b>0{zones.indexOf(z) + 1}</b>
@@ -258,11 +296,11 @@ function Scene({ selected, choose, motion, fr, progress }) {
       ))}
       <OrbitControls
         ref={controls}
-        enabled={!selected}
+        enabled={!selected && walk < 0}
         enableDamping
-        minDistance={selected ? 3 : 8}
+        minDistance={walk >= 0 ? 0.1 : selected ? 3 : 8}
         maxDistance={45}
-        maxPolarAngle={Math.PI / 2.2}
+        maxPolarAngle={walk >= 0 ? Math.PI : Math.PI / 2.2}
       />
     </>
   );
@@ -616,6 +654,7 @@ function App() {
       return false;
     }
   });
+  const [walk, setWalk] = useState(-1);
   const [fr, setFr] = useState(false),
     [selected, choose] = useState(null),
     [motion, setMotion] = useState(
@@ -642,6 +681,7 @@ function App() {
     return () => window.removeEventListener("scroll", update);
   }, [selected]);
   const select = (z) => {
+    setWalk(-1);
     choose(z);
     setProgress(0);
     requestAnimationFrame(() =>
@@ -651,7 +691,7 @@ function App() {
   const t = (en, f) => (fr ? f : en);
   return (
     <>
-      <header hidden={!!selected}>
+      <header hidden={!!selected || walk >= 0}>
         <a href="/" className="brand">
           <svg
             width="40"
@@ -681,7 +721,10 @@ function App() {
         </button>
       </header>
       <main>
-        <section className="intro" hidden={!!selected || map || !gpu}>
+        <section
+          className="intro"
+          hidden={!!selected || walk >= 0 || map || !gpu}
+        >
           <p className="eyebrow">
             {t("Normandy, France", "Normandie, France")}
           </p>
@@ -705,7 +748,7 @@ function App() {
         <section ref={story} className={selected ? "story active" : "story"}>
           <div className="explore">
             <div className="world">
-              {gpu && (
+              {gpu && walk < 0 && (
                 <button
                   className="switch"
                   style={{
@@ -743,6 +786,7 @@ function App() {
                     dpr={[1, 1.5]}
                   >
                     <Scene
+                      walk={walk}
                       selected={selected}
                       choose={select}
                       motion={motion}
@@ -789,7 +833,36 @@ function App() {
                   {t("Next", "Suite")} →
                 </button>
               )}
-              {!selected && (
+              {gpu && !map && !selected && (
+                <>
+                  {walk >= 0 && (
+                    <button className="walkBack" onClick={() => setWalk(-1)}>
+                      ← {t("Overview", "Vue générale")}
+                    </button>
+                  )}
+                  <button
+                    className="walk"
+                    onClick={() => setWalk(walk === 2 ? -1 : walk + 1)}
+                  >
+                    {t(
+                      [
+                        "Walk the farm",
+                        "Walk to the pavilion",
+                        "Step inside",
+                        "Return to the farm",
+                      ][walk + 1],
+                      [
+                        "Visiter à pied",
+                        "Aller au pavillon",
+                        "Entrer",
+                        "Retour à la ferme",
+                      ][walk + 1],
+                    )}{" "}
+                    <span>→</span>
+                  </button>
+                </>
+              )}
+              {!selected && walk < 0 && (
                 <button
                   className="areas"
                   onClick={() =>
@@ -801,7 +874,7 @@ function App() {
                   ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
                 </button>
               )}
-              <span className="note">
+              <span className="note" hidden={walk >= 0}>
                 {t(
                   "Concept model · not a site plan",
                   "Maquette conceptuelle · non contractuelle",

@@ -202,3 +202,45 @@ export function timber(mat) {
       );
   };
 }
+
+// A small, depth-tested halo shares one texture across the lanterns.
+export function lanternHalo() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  const gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+  gradient.addColorStop(0, "rgba(255,172,78,.75)");
+  gradient.addColorStop(0.33, "rgba(255,134,41,.24)");
+  gradient.addColorStop(1, "rgba(255,112,26,0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 96, 96);
+  return new T.SpriteMaterial({
+    map: new T.CanvasTexture(canvas),
+    blending: T.AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+  });
+}
+
+export function limestone(mat) {
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader =
+      "varying vec3 stone;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n stone=(instanceMatrix*vec4(position,1.)).xyz;",
+      );
+    s.fragmentShader =
+      "varying vec3 stone;\n" +
+      s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+      #include <color_fragment>
+      vec2 uv=stone.xz+stone.y;
+      float grain=fract(sin(dot(floor(uv*380.),vec2(12.9898,78.233)))*43758.5453);
+      float vein=sin(uv.x*56.+uv.y*34.+sin(uv.y*61.)*.75);
+      diffuseColor.rgb*=.79+.1*vein+.34*grain;
+    `,
+      );
+  };
+}
