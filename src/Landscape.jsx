@@ -1,3 +1,4 @@
+import { canopy, meadow, riverMirror, timber } from "./Surfaces.js";
 import React, { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
@@ -26,25 +27,37 @@ function build(zone) {
     dummy = new T.Object3D();
   const shapes = {
     box: new T.BoxGeometry(),
+    crown: new T.PlaneGeometry(1, 1, 3, 3),
     round: new T.SphereGeometry(0.5, 8, 5),
     post: new T.CylinderGeometry(0.5, 0.5, 1, 12),
     cone: new T.CylinderGeometry(0.08, 0.5, 1, 5),
     rock: new T.IcosahedronGeometry(0.5, 0),
   };
+  // Bend foliage into shallow domes so each cluster catches light across its surface.
+  const leaves = shapes.crown.attributes.position;
+  for (let i = 0; i < leaves.count; i++) {
+    leaves.setZ(i, 0.14 - 0.56 * (leaves.getX(i) ** 2 + leaves.getY(i) ** 2));
+  }
+  shapes.crown.computeVertexNormals();
   function add(type, x, y, z, w, h, d, color, rx = 0, ry = 0, rz = 0) {
     dummy.position.set(x, y, z);
     dummy.scale.set(w, h, d);
     dummy.rotation.set(rx, ry, rz);
     dummy.updateMatrix();
-    const material = ["glass", "solar", "light", "foliage"].includes(color)
-      ? color
-      : "base";
+    const material =
+      color === wood
+        ? "timber"
+        : type === "crown"
+          ? "crown"
+          : ["glass", "solar", "light", "foliage"].includes(color)
+            ? color
+            : "base";
     const key = type + material;
     const batch = (batches[key] ??= { type, material, items: [] });
     batch.items.push([
       dummy.matrix.clone(),
       new T.Color(
-        material === "base"
+        material === "timber" || material === "base" || material === "crown"
           ? color
           : material === "foliage"
             ? [leaf, "#849b39", "#315d35", "#a5ad43"][Math.floor(rand() * 4)]
@@ -57,33 +70,80 @@ function build(zone) {
     ball = (...a) => add("round", ...a);
   function tree(x, z, s) {
     const y = height(x, z);
-    post(x, y + s * 0.63, z, 0.18 * s, 1.26 * s, 0.18 * s, "#704431");
-    const c = [
-      "#457333",
-      "#77932f",
-      "#285632",
-      "#8d9935",
-      "#42632e",
-      "#ab772d",
-    ][Math.floor(rand() * 6)];
-    for (let i = 0; i < 11; i++) {
+    const c = new T.Color(
+      ["#67823d", "#859542", "#3e653e", "#a69945", "#4a7034", "#9a792f"][
+        Math.floor(rand() * 6)
+      ],
+    );
+    const spread = 0.77 + rand() * 0.45;
+    post(x, y + s * 0.84, z, 0.135 * s, 1.68 * s, 0.135 * s, "#493529");
+    for (let i = 0; i < 12; i++) {
       const a = i * 2.4,
-        r = Math.sqrt(i / 11) * 0.66 * s;
-      ball(
-        x + r * sin(a),
-        y + s * (2.25 - i * 0.08 + rand() * 0.32),
-        z + r * cos(a),
-        s * 0.9,
-        s * (0.8 + rand() * 0.5),
-        s * 0.86,
-        new T.Color(c).multiplyScalar(0.7 + rand() * 0.55),
-      );
+        r = Math.sqrt(i / 12) * s * 0.73 * spread;
+      const u = x + r * sin(a),
+        v = z + r * cos(a),
+        h = y + s * (2.47 - i * 0.095 + rand() * 0.29);
+      if (i > 7)
+        add(
+          "post",
+          (x + u) / 2,
+          y + s * 1.17,
+          (z + v) / 2,
+          0.068 * s,
+          s * 1.19,
+          0.068 * s,
+          "#524032",
+          0.78,
+          a,
+        );
+      const tint = c.clone().multiplyScalar(1.58 - i * 0.065 + rand() * 0.43);
+      for (let j = 0; j < 3; j++)
+        add(
+          "crown",
+          u,
+          h,
+          v,
+          1.24 * s * spread,
+          1.27 * s,
+          s,
+          tint,
+          -0.28 - j * 0.48,
+          a + j * 2.1,
+          rand() * 3,
+        );
     }
   }
   function cabin(x, z, s = 1) {
     const part = (u, y, v, w, h, d, c, a) =>
       box(x + s * u, y * s, z + s * v, w * s, h * s, d * s, c, a);
-    part(0, 0.82, 0, 3, 1.64, 2, cream);
+    part(0, 0.82, 0, 3, 1.64, 2, "#d7c6a5");
+    part(0, 0.13, 0, 3.1, 0.26, 2.1, "#82796a");
+    part(0, 2.54, 0, 3.62, 0.12, 0.15, "#29343a");
+    for (const side of [-1, 1]) {
+      part(0, 1.53, side * 1.18, 3.6, 0.105, 0.1, "#463830");
+      part(side * 1.42, 0.78, 1.12, 0.058, 1.55, 0.058, "#57514b");
+      for (let row = 0; row < 8; row++) {
+        const d = row * 0.18;
+        part(
+          0,
+          2.56 - d * 0.637,
+          side * (0.04 + d * 0.771),
+          3.54,
+          0.035,
+          0.038,
+          "#242f39",
+          side * 0.69,
+        );
+      }
+      for (const win of [-0.5, 0.5]) {
+        part(side * 1.51, 0.94, win, 0.04, 0.86, 0.61, slate);
+        part(side * 1.54, 0.94, win, 0.045, 0.04, 0.61, cream);
+        part(side * 1.54, 0.94, win, 0.045, 0.85, 0.04, cream);
+      }
+      part(side, 0.45, 1.09, 0.84, 0.065, 0.19, cream);
+      for (const edge of [-1, 1])
+        part(side + edge * 0.395, 0.87, 1.095, 0.12, 0.8, 0.07, "#33574e");
+    }
     for (const j of [-1, 1]) {
       part(0, 2.05, 0.59 * j, 3.55, 0.14, 1.51, slate, j * 0.69);
       for (let i = -6; i <= 6; i++)
@@ -110,7 +170,7 @@ function build(zone) {
         z = p.getZ(i);
       p.setY(i, height(x, z));
       const c = new T.Color(
-        Math.abs(x - river(z)) < 1.95 ? "#927953" : "#95aa50",
+        Math.abs(x - river(z)) < 1.95 ? "#927953" : "#73813f",
       ).multiplyScalar(
         0.87 + 0.16 * rand() + 0.14 * sin(x * 0.8) * sin(z * 0.85),
       );
@@ -118,10 +178,7 @@ function build(zone) {
     }
     geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
     geo.computeVertexNormals();
-    const terrain = new T.Mesh(
-      geo,
-      new T.MeshStandardMaterial({ vertexColors: true }),
-    );
+    const terrain = new T.Mesh(geo, meadow(rand));
     terrain.receiveShadow = true;
     root.add(terrain);
     for (let i = 0; i < 360; i++) {
@@ -131,12 +188,12 @@ function build(zone) {
         (z < -11 || Math.abs(x) > 14 || z > 13) &&
         Math.abs(x - river(z)) > 2.25
       )
-        tree(x, z, 0.58 + rand() * 1.25);
+        tree(x, z, 0.58 + rand() * 1.08);
     }
     for (const [x, z] of [
       [-9, 3],
-      [-9, 7],
-      [-4, 8],
+      [-10, 7.7],
+      [-2.2, 8.6],
       [3, 7],
       [10, 2],
       [11, 7],
@@ -173,47 +230,33 @@ function build(zone) {
           x,
           y + 0.065,
           z,
-          0.085,
+          0.04,
           bank < 2 ? 0.65 : 0.12 + rand() * 0.17,
-          0.08,
+          0.038,
           "foliage",
           rand() * 0.38,
         );
       if (i % 7 === 0)
         ball(x, y + 0.2, z, 0.085, 0.075, 0.09, i % 2 ? cream : "#ffba25");
     }
-    for (let i = -200; i <= 200; i++) {
-      const t = i * 0.1;
-      if (Math.abs(t - river(0)) > 1.8)
-        post(
-          t,
-          height(t, 0) + 0.016,
-          0.42 * sin(t * 0.58),
-          1.25,
-          0.035,
-          1.25,
-          "#dfbf86",
+    for (let i = 0; i < 130; i++) {
+      const z = rand() * 37 - 20,
+        x = river(z) + (i % 2 ? 1 : -1) * (2.2 + rand() * 0.76);
+      if (Math.abs(z) < 1.2) continue;
+      if (i % 11 === 0) tree(x, z, 0.55 + rand() * 0.52);
+      else
+        add(
+          "crown",
+          x,
+          height(x, z) + 0.23,
+          z,
+          1.35,
+          0.96,
+          1,
+          "#65813d",
+          -0.7,
+          rand() * 6,
         );
-      post(
-        0.38 * sin(t * 0.72),
-        height(0, t) + 0.015,
-        t,
-        1.22,
-        0.035,
-        1.22,
-        "#dfbf86",
-      );
-      if (Math.abs(t) < 10)
-        for (const j of [-1, 1])
-          post(
-            t,
-            0.012,
-            j * (2.8 + 0.34 * cos(t * 0.72)),
-            0.85,
-            0.032,
-            0.85,
-            "#e1bd87",
-          );
     }
     for (let i = 0; i < 26; i++)
       box(
@@ -250,7 +293,7 @@ function build(zone) {
       post(x, 1.41, z, 0.09, 2.32, 0.09, wood);
       ball(x, 2.35, z, 0.2, 0.2, 0.2, "light");
     }
-    add("cone", -6, 2.88, 10.95, 4.24, 0.8, 4.24, cream);
+    add("cone", -6, 2.88, 10.95, 4.24, 1.05, 4.24, "#c8ac83");
     for (let i = 0; i < 15; i++)
       tree(11.5 + (i % 3) * 1.35, -8 + Math.floor(i / 3) * 1.6, 0.52);
   }
@@ -362,17 +405,58 @@ function build(zone) {
     }
     box(0, 1.44, -1.23, 2, 1.05, 0.06, cream);
     box(0, 2.43, 0, 5.86, 0.28, 3.55, wood);
+    for (const j of [-1, 1]) {
+      box(0, 2.56, j * 1.78, 5.92, 0.1, 0.055, slate);
+      box(j * 2.93, 2.56, 0, 0.055, 0.1, 3.58, slate);
+      for (let i = -9; i <= 9; i++)
+        box(j * 2.69, 1.31, i * 0.155, 0.12, 2.02, 0.04, wood, 0, 0.18);
+      for (let i = -2; i <= 2; i++)
+        box(i * 1.12, 2.19, j * 1.51, 0.11, 0.15, 0.61, "#795032");
+    }
+    for (let i = -2; i <= 2; i++)
+      box(0, 0.045 + i * 0.026 + 0.06, 2.74 - i * 0.15, 2.85, 0.13, 0.16, wood);
+
     box(0, 2.6, 0, 5.74, 0.11, 3.43, leaf);
-    for (let i = 0; i < 740; i++)
-      ball(
-        rand() * 5.6 - 2.8,
-        2.68,
-        rand() * 3.24 - 1.62,
-        0.24,
-        0.08 + rand() * 0.19,
-        0.22,
-        "foliage",
+    for (let i = 0; i < 1150; i++) {
+      const x = rand() * 5.44 - 2.72,
+        z = rand() * 3.16 - 1.58;
+      const color = sin(x * 4) + cos(z * 6) > 0.4 ? "#849040" : "#527039";
+      add(
+        "crown",
+        x,
+        2.695,
+        z,
+        0.36,
+        0.33,
+        0.32,
+        color,
+        -0.65 - rand() * 0.8,
+        rand() * 6,
+        rand() * 3,
       );
+      if (i % 13 === 0)
+        ball(x, 2.814, z, 0.054, 0.047, 0.054, i % 2 ? "#dfb768" : "#ab7797");
+    }
+    for (const side of [-1, 1]) {
+      box(2.12 * side, 0.49, 2.12, 1.14, 0.42, 0.4, wood);
+      for (let j = 0; j < 20; j++)
+        add(
+          "crown",
+          side * 2.12 + rand() - 0.5,
+          0.8,
+          2.12,
+          0.43,
+          0.48,
+          0.3,
+          "#6b8534",
+          -rand(),
+          rand() * 6,
+        );
+      for (const x of [-1.6, 0, 1.6]) {
+        post(x, 2.04, side * 0.73, 0.018, 0.5, 0.018, slate);
+        ball(x, 1.8, side * 0.73, 0.19, 0.18, 0.19, "light");
+      }
+    }
     cabin(-3.85, -0.35, 0.69);
     for (let i = 0; i < 3; i++)
       box(3.38, 0.22 + i * 0.2, -1, 0.88, 0.13, 1.4, wood);
@@ -382,12 +466,26 @@ function build(zone) {
     cabin(4, -1, 0.75);
     for (const x of [-3.25, 3.1]) {
       post(x, 0.66, 2, 1.92, 1.32, 1.92, cream);
+      for (const h of [0.12, 1.22]) post(x, h, 2, 1.99, 0.09, 1.99, "#795336");
+      for (let i = 0; i < 16; i++) {
+        const a = (i * pi) / 8;
+        post(
+          x + 0.959 * sin(a),
+          0.69,
+          2 + 0.959 * cos(a),
+          0.033,
+          1.22,
+          0.033,
+          "#b29166",
+        );
+      }
+
       add("cone", x, 1.62, 2, 2.14, 0.69, 2.14, "#dc9c53");
       post(x, 1.97, 2, 0.4, 0.12, 0.4, slate);
       box(x, 0.52, 2.94, 0.52, 1.04, 0.09, wood);
     }
     for (let i = -1; i <= 1; i++) {
-      post(i, 0.43, 2.74, 0.73, 0.85, 0.73, wood);
+      post(i, 0.43, 2.74, 0.73, 0.085, 0.73, wood);
       post(i, 0.99, 2.74, 0.048, 1.98, 0.048, cream);
       add("cone", i, 1.88, 2.74, 1.11, 0.34, 1.11, cream);
     }
@@ -443,11 +541,12 @@ function build(zone) {
   for (const { type, material, items } of Object.values(batches)) {
     const mat = new T.MeshStandardMaterial(
       {
+        crown: type === "crown" ? canopy(rand) : undefined,
         glass: {
-          color: "#95cdda",
+          color: "#598e94",
           roughness: 0.13,
           transparent: true,
-          opacity: 0.43,
+          opacity: 0.29,
           side: T.DoubleSide,
           depthWrite: false,
         },
@@ -455,14 +554,15 @@ function build(zone) {
         light: { emissive: "#ffbc52", emissiveIntensity: 3 },
       }[material],
     );
-    if (material === "foliage")
+    if (material === "timber") timber(mat);
+    if (material === "foliage" || material === "crown")
       mat.onBeforeCompile = (s) => {
         s.uniforms.wind = wind;
         s.vertexShader =
           "uniform float wind;\n" +
           s.vertexShader.replace(
             "#include <begin_vertex>",
-            "#include <begin_vertex>\n transformed.x+=.22*(position.y+.5)*sin(wind+instanceMatrix[3].x);",
+            "#include <begin_vertex>\n transformed.x+=.055*(position.y+.5)*sin(wind+instanceMatrix[3].x);",
           );
       };
     const mesh = new T.InstancedMesh(shapes[type], mat, items.length);
@@ -482,6 +582,25 @@ export function Estate({ zone, motion }) {
   useFrame((_, dt) => {
     if (motion) model.userData.wind.value += dt * 1.7;
   });
+  React.useEffect(
+    () => () => {
+      const resources = new Set();
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        if (o.isInstancedMesh) o.dispose();
+        resources.add(o.geometry);
+        resources.add(o.material);
+        for (const texture of [
+          o.material.map,
+          o.material.userData.noise,
+          o.material.userData.shade,
+        ])
+          if (texture) resources.add(texture);
+      });
+      for (const resource of resources) resource.dispose();
+    },
+    [model],
+  );
   return <primitive object={model} />;
 }
 function Rotor({ motion, x, z, water = false }) {
@@ -539,48 +658,18 @@ function Rotor({ motion, x, z, water = false }) {
   );
 }
 function Stream({ motion }) {
-  const { geo, mat } = useMemo(() => {
-    const geo = new T.PlaneGeometry(3.43, 120, 14, 480);
-    geo.rotateX(-pi / 2);
-    const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + river(p.getZ(i)));
-    const mat = new T.MeshPhysicalMaterial({
-      color: "#298d94",
-      roughness: 0.16,
-      metalness: 0.27,
-      transparent: true,
-      opacity: 0.88,
-      clearcoat: 0.65,
-    });
-    const clock = (mat.userData.clock = { value: 0 });
-    mat.onBeforeCompile = (s) => {
-      s.uniforms.flow = clock;
-      s.vertexShader =
-        "varying vec3 worldP;\n" +
-        s.vertexShader.replace(
-          "#include <begin_vertex>",
-          "#include <begin_vertex>\nworldP=position;",
-        );
-      s.fragmentShader =
-        "varying vec3 worldP;uniform float flow;\n" +
-        s.fragmentShader.replace(
-          "#include <normal_fragment_maps>",
-          `
-vec2 p=worldP.xz;
-float wake=exp(-length((p-vec2(-13.55,-4.3))*vec2(1.,.55)));
-p.y-=flow*.72;
-float r=sin(28.*p.y+3.*sin(7.*p.x+4.*p.y))+sin(p.y*49.+4.*cos(8.*p.x+p.y));
-normal=normalize(normal+vec3(.09*sin(9.*p.x+5.*p.y),r*(.09+.18*wake),0.));
-diffuseColor.rgb+=vec3(.6,.87,.82)*smoothstep(1.87-wake,2.,r);
-`,
-        );
-    };
-    return { geo, mat };
-  }, []);
+  const mirror = useMemo(() => riverMirror(river), []);
   useFrame((_, dt) => {
-    if (motion) mat.userData.clock.value += dt;
+    if (motion) mirror.material.uniforms.flow.value += dt;
   });
-  return <mesh position={[0, -0.074, 0]} geometry={geo} material={mat} />;
+  React.useEffect(
+    () => () => {
+      mirror.dispose();
+      mirror.geometry.dispose();
+    },
+    [mirror],
+  );
+  return <primitive object={mirror} />;
 }
 export default function Landscape({ motion }) {
   const { gl, scene } = useThree();

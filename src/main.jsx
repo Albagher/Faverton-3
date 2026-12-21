@@ -163,7 +163,7 @@ function Scene({ selected, choose, motion, fr, progress }) {
     const mobile = camera.aspect < 0.86;
     const fov =
       mobile && !selected
-        ? Math.min(79, (2 * Math.atan(0.269 / camera.aspect) * 180) / Math.PI)
+        ? Math.min(79, (2 * Math.atan(0.328 / camera.aspect) * 180) / Math.PI)
         : 44;
     if (camera.fov !== fov) {
       camera.fov = fov;
@@ -172,7 +172,7 @@ function Scene({ selected, choose, motion, fr, progress }) {
     if (!selected) {
       if (focused.current || camera.userData.mobile !== mobile) {
         const k = focused.current && motion ? 1 - Math.exp(-dt * 5) : 1;
-        const target = mobile ? { x: 0, y: 33, z: 24 } : { x: 4, y: 21, z: 26 };
+        const target = mobile ? { x: 0, y: 30, z: 23 } : { x: 7, y: 18, z: 26 };
         controls.current.target.lerp({ x: 0, y: 0, z: 0 }, k);
         camera.position.lerp(target, k);
         controls.current.update();
@@ -188,7 +188,7 @@ function Scene({ selected, choose, motion, fr, progress }) {
       [start, sweep, height, dist] = [
         [0.35, 1.55, 9, 12],
         [2.5, -1.45, 7, 10],
-        [0.8, 1.1, 6, 9],
+        [1.32, -0.38, 4, 5.75],
         [2.15, -1.5, 7, 11],
         [0.15, 2.4, 11, 10],
       ][zones.indexOf(selected)],
@@ -210,22 +210,23 @@ function Scene({ selected, choose, motion, fr, progress }) {
   return (
     <>
       <color attach="background" args={["#e7c9a0"]} />
-      <fog attach="fog" args={["#e7c9a0", 31, 61]} />
-      <Sky sunPosition={[-20, 8, -12]} turbidity={7} rayleigh={2} />
-      <ambientLight intensity={0.65} />
-      <hemisphereLight args={["#fff1d6", "#40543b", 1.1]} />
+      <fog attach="fog" args={["#ffdbad", 29, 59]} />
+      <Sky sunPosition={[-16, 10, -14]} turbidity={7} rayleigh={2} />
+      <ambientLight intensity={0.19} />
+      <hemisphereLight args={["#d6e5ff", "#715c43", 1.46]} />
       <directionalLight
-        position={[-16, 17, 7]}
-        color="#ffd6a0"
-        intensity={3.25}
+        position={[-16, 10, -14]}
+        color="#ffcb88"
+        intensity={5.3}
         castShadow
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}
         shadow-camera-bottom={-18}
-        shadow-normalBias={0.035}
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-normalBias={0.023}
+        shadow-bias={-0.0002}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
       />
       <Landscape motion={motion} />
       {zones.map((z) => (

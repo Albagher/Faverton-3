@@ -19,3 +19,9 @@ Landscape.jsx regroupe les géométries procédurales originales par forme et ma
 SwiftShader and llvmpipe start in reduced motion to avoid saturating software WebGL. Use the motion toggle below the scene to enable animation. Hardware WebGL follows the operating system preference.
 
 Avec SwiftShader et llvmpipe, les animations sont réduites par défaut pour limiter la charge du rendu logiciel. Le bouton sous la scène permet de les activer. Le rendu matériel suit les préférences du système.
+
+## Golden hour / Heure dorée
+
+Surfaces.js generates leaf cutouts, ground grain and a soft foundation shadow mask in the browser. The mask uses world coordinates. Update its footprints when moving buildings. A 512 × 512 Three.js Reflector renders the opposite bank and bridge. When the camera is stationary, the reflection updates at most ten times per second while the ripple shader runs on every animated frame. The sun direction in the water shader follows the directional light in main.jsx. Keep both in sync when changing the time of day.
+
+Surfaces.js génère dans le navigateur les découpes du feuillage, le grain du sol et les ombres de contact. Les empreintes de ce masque sont en coordonnées monde et doivent suivre les déplacements des bâtiments. Un Reflector de Three.js de 512 × 512 pixels restitue la rive opposée et le pont. À caméra fixe, le reflet est recalculé au maximum dix fois par seconde et les rides évoluent à chaque image animée. En cas de changement d’heure, ajuster ensemble la direction du soleil dans le shader de l’eau et celle de la lumière dans main.jsx.
