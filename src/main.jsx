@@ -1,3 +1,4 @@
+import Energy from "./Energy";
 import { resetFarmAssets } from "./Materials.jsx";
 import { StillTour, createFarmRenderer, NoWebGL } from "./Display.jsx";
 import { Horizon } from "./Horizon.jsx";
@@ -52,32 +53,6 @@ const zones = [
   ],
 ];
 const chapters = {
-  energy: [
-    [
-      "Solar power",
-      "Énergie solaire",
-      "Compare panel capacity and annual output in the simulator below.",
-      "Testez la puissance des panneaux et estimez leur production annuelle plus bas.",
-    ],
-    [
-      "River energy",
-      "Énergie hydraulique",
-      "Seasonal flow measurements would help assess a river turbine.",
-      "Des mesures du courant au fil des saisons aideraient à évaluer une hydrolienne.",
-    ],
-    [
-      "Wind power",
-      "Énergie éolienne",
-      "Measure wind at hub height before choosing a turbine.",
-      "Mesurer le vent à hauteur du moyeu pour choisir une éolienne.",
-    ],
-    [
-      "Biogas",
-      "Biogaz",
-      "Food scraps could supply cooking gas and digestate for the farm.",
-      "Les restes alimentaires pourraient fournir du gaz de cuisson et du digestat pour la ferme.",
-    ],
-  ],
   farm: [
     [
       "The nursery",
@@ -927,6 +902,7 @@ function App() {
                   ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
                 </button>
               )}
+              {selected?.[0] === "energy" && <Energy fr={fr} />}
               <span className="note" hidden={walk >= 0}>
                 {t(
                   "Concept model · not a site plan",
@@ -996,7 +972,7 @@ function App() {
               </button>
             </aside>
           </div>
-          {selected && (
+          {selected && chapters[selected[0]] && (
             <div className="chapters">
               {chapters[selected[0]].map((c, i) => (
                 <article key={i}>
