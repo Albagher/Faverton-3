@@ -651,3 +651,131 @@ header[hidden] {
     display: none;
   }
 }
+
+.energy {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 690px);
+  z-index: 9;
+  color: #fff6de;
+}
+.energy > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+.energy > div button {
+  background: #102a23f5;
+  color: inherit;
+  border: 1px solid #fff5;
+  border-radius: 15px;
+  padding: 0 0 10px;
+  overflow: hidden;
+  font: 600 14px system-ui;
+}
+.energy svg {
+  width: 100%;
+  display: block;
+  margin-bottom: 8px;
+}
+.energy > div button:hover,
+.energy > div button[aria-pressed="true"] {
+  background: #ffdf9e;
+  color: #143129;
+  border-color: #ffdf9e;
+}
+.energy article {
+  max-width: 490px;
+  max-height: calc(100svh - 285px);
+  overflow: auto;
+  margin: 0 auto 10px;
+  background: #102a23f7;
+  border: 1px solid #ffe6aa66;
+  border-radius: 20px;
+  padding: 18px;
+  font: 14px/1.45 system-ui;
+}
+.energy article button {
+  float: right;
+  padding: 5px 12px;
+  font-size: 20px;
+}
+.energy h3 {
+  font: 28px Georgia;
+  margin: 0 0 12px;
+}
+.energy article div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  align-items: center;
+}
+.energy span {
+  font-size: 12px;
+  color: #ffdf9e;
+}
+.energy span + span:before {
+  content: "→";
+  padding-right: 4px;
+}
+.energy p {
+  font: inherit;
+  color: inherit;
+  margin: 10px 0;
+}
+.energy a {
+  color: #ffdf9e;
+}
+.world:has(.energy article) .graphicsNotice {
+  display: none;
+}
+@media (max-width: 620px) {
+  .energy > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .energy > div button {
+    display: flex;
+    align-items: center;
+    font-size: clamp(10px, 3vw, 14px);
+    padding: 0;
+    gap: 5px;
+  }
+  .energy svg {
+    width: 35%;
+    height: 50px;
+    margin: 0;
+    background: #183c34;
+  }
+  .energy article {
+    max-height: calc(100svh - 265px);
+    padding: 13px;
+  }
+  .energy ~ .note {
+    display: none;
+  }
+  .world:has(.energy) .graphicsNotice {
+    bottom: auto;
+    top: 76px;
+  }
+}
+@media (max-height: 500px) {
+  .energy {
+    bottom: 10px;
+    width: 70%;
+  }
+  .energy svg,
+  .energy ~ .note {
+    display: none;
+  }
+  .energy > div button {
+    padding: 8px 0;
+    font-size: 11px;
+    justify-content: center;
+  }
+  .energy article {
+    max-height: calc(100svh - 165px);
+  }
+}
