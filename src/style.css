@@ -546,3 +546,108 @@ header[hidden] {
 .world:has(.pin) .note {
   background: #14241dcc;
 }
+.walk,
+.walkBack {
+  position: absolute;
+  z-index: 7;
+  color: white;
+  font-size: 14px;
+  font-weight: 550;
+  box-shadow: 0 6px 24px #32170e47;
+  border: 1px solid #fff6;
+}
+.walk {
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #aa402a;
+  padding: 14px 22px;
+  white-space: nowrap;
+}
+.walk span {
+  margin-left: 12px;
+}
+.walkBack {
+  left: 4%;
+  top: 5%;
+  background: #291e19bd;
+}
+.walk:hover,
+.walkBack:hover {
+  background: #86301f;
+}
+.world:has(.walkBack)::after {
+  background: linear-gradient(
+    #23110a50,
+    transparent 19%,
+    transparent 80%,
+    #15080377
+  );
+}
+@media (max-width: 760px) {
+  .walk {
+    bottom: 112px;
+  }
+}
+.world:has(.pin) .walk,
+.world:has(.pin) .walkBack {
+  display: none;
+}
+.stillTour,
+.stillTour img,
+.sceneLoading {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stillTour .hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+}
+.graphicsNotice {
+  position: absolute;
+  z-index: 8;
+  top: 15%;
+  right: 3.6%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px 8px 16px;
+  max-width: min(400px, 49%);
+  font-size: 13px;
+  border-radius: 20px;
+  background: #10281ff2;
+  color: white;
+}
+.graphicsNotice button {
+  flex: none;
+  padding: 9px 13px;
+  background: #ffedc8;
+  color: #152519;
+  font-size: 13px;
+}
+.sceneLoading {
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#14241d33, #14241d99),
+    url("/views/1440-0.jpg") center/cover;
+  color: white;
+}
+@media (max-width: 760px) {
+  .graphicsNotice {
+    top: auto;
+    bottom: 174px;
+    max-width: 94%;
+    font-size: 11px;
+    right: 50%;
+    transform: translateX(50%);
+    width: max-content;
+  }
+  .stillTour .hotspot span {
+    display: none;
+  }
+}

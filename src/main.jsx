@@ -1,7 +1,11 @@
+import { resetFarmAssets } from "./Materials.jsx";
+import { StillTour, createFarmRenderer, NoWebGL } from "./Display.jsx";
+import { Horizon } from "./Horizon.jsx";
+import { enterStop, frameStop } from "./Walk.js";
 import React, { useState, useEffect, useRef, Component } from "react";
 import { createRoot } from "react-dom/client";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Sky, Html } from "@react-three/drei";
+import { OrbitControls, Html } from "@react-three/drei";
 import "./style.css";
 import Landscape, { Estate } from "./Landscape.jsx";
 import Services from "./Services.jsx";
@@ -155,25 +159,43 @@ const chapters = {
     ],
   ],
 };
-function Scene({ selected, choose, motion, fr, progress }) {
-  const controls = useRef(),
+function Scene({ walk, selected, choose, motion, fr, progress, software }) {
+  const path = useRef(),
+    controls = useRef(),
     focused = useRef(false);
   useFrame(({ camera }, dt) => {
     if (!controls.current) return;
     const mobile = camera.aspect < 0.86;
     const fov =
-      mobile && !selected
-        ? Math.min(79, (2 * Math.atan(0.269 / camera.aspect) * 180) / Math.PI)
-        : 44;
+      walk >= 0
+        ? mobile
+          ? 78
+          : 60
+        : mobile && !selected
+          ? Math.min(79, (2 * Math.atan(0.328 / camera.aspect) * 180) / Math.PI)
+          : 44;
     if (camera.fov !== fov) {
-      camera.fov = fov;
+      camera.fov =
+        motion && Math.abs(camera.fov - fov) > 0.05
+          ? camera.fov + (fov - camera.fov) * (1 - Math.exp(-dt * 5))
+          : fov;
       camera.updateProjectionMatrix();
     }
+    if (walk >= 0) {
+      if (path.current?.index !== walk)
+        path.current = enterStop(camera, controls.current, walk);
+      frameStop(camera, controls.current, path.current, dt, motion);
+      focused.current = true;
+      return;
+    }
+    path.current = null;
     if (!selected) {
       if (focused.current || camera.userData.mobile !== mobile) {
         const k = focused.current && motion ? 1 - Math.exp(-dt * 5) : 1;
-        const target = mobile ? { x: 0, y: 33, z: 24 } : { x: 4, y: 21, z: 26 };
-        controls.current.target.lerp({ x: 0, y: 0, z: 0 }, k);
+        const target = mobile
+          ? { x: 0, y: 30, z: 23 }
+          : { x: 7, y: 13.4, z: 27 };
+        controls.current.target.lerp({ x: 0, y: mobile ? 0 : 1.65, z: 0 }, k);
         camera.position.lerp(target, k);
         controls.current.update();
         if (Math.abs(camera.position.y - target.y) < 0.05)
@@ -188,7 +210,7 @@ function Scene({ selected, choose, motion, fr, progress }) {
       [start, sweep, height, dist] = [
         [0.35, 1.55, 9, 12],
         [2.5, -1.45, 7, 10],
-        [0.8, 1.1, 6, 9],
+        [1.32, -0.38, 4, 5.75],
         [2.15, -1.5, 7, 11],
         [0.15, 2.4, 11, 10],
       ][zones.indexOf(selected)],
@@ -210,41 +232,63 @@ function Scene({ selected, choose, motion, fr, progress }) {
   return (
     <>
       <color attach="background" args={["#e7c9a0"]} />
-      <fog attach="fog" args={["#e7c9a0", 31, 61]} />
-      <Sky sunPosition={[-20, 8, -12]} turbidity={7} rayleigh={2} />
-      <ambientLight intensity={0.65} />
-      <hemisphereLight args={["#fff1d6", "#40543b", 1.1]} />
+      {walk < 0 && <fog attach="fog" args={["#ffdbad", 29, 59]} />}
+      <Horizon />
+      <ambientLight intensity={0.11} />
+      <hemisphereLight args={["#d6e5ff", "#715c43", 1.14]} />
       <directionalLight
-        position={[-16, 17, 7]}
-        color="#ffd6a0"
-        intensity={3.25}
+        position={[-16, 10, -14]}
+        color="#ffcb88"
+        intensity={4.5}
         castShadow
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={18}
         shadow-camera-bottom={-18}
-        shadow-normalBias={0.035}
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-normalBias={0.023}
+        shadow-bias={-0.0002}
+        shadow-mapSize-width={software ? 1024 : 2048}
+        shadow-mapSize-height={software ? 1024 : 2048}
       />
       <Landscape motion={motion} />
+      {walk >= 0 && (
+        <pointLight
+          position={[-1.6, 1.15, 8.08]}
+          intensity={1.8}
+          distance={3.3}
+          color="#ff9b39"
+        />
+      )}
+      {walk >= 0 && <fog attach="fog" args={["#ffdbb1", 4, 25]} />}
+      <pointLight
+        position={[-6, 1.91, 5.1]}
+        intensity={3.8}
+        distance={4.6}
+        color="#ffad54"
+      />
+      <pointLight
+        position={[-5.8, 1.84, 7.23]}
+        intensity={3}
+        distance={3.5}
+        color="#ffad54"
+      />
       {zones.map((z) => (
         <group
           key={z[0]}
           position={z[5]}
           onClick={(e) => {
             e.stopPropagation();
-            choose(z);
+            if (walk < 0) choose(z);
           }}
         >
-          {!selected && (
+          {walk < 0 && !selected && (
             <Html position={[0, 2.7, 0]} zIndexRange={[4, 1]} center>
               <button
                 className="hotspot"
                 aria-label={z[fr ? 2 : 1]}
                 onClick={(e) => {
                   e.stopPropagation();
-                  choose(z);
+                  if (walk < 0) choose(z);
                 }}
               >
                 <b>0{zones.indexOf(z) + 1}</b>
@@ -257,11 +301,11 @@ function Scene({ selected, choose, motion, fr, progress }) {
       ))}
       <OrbitControls
         ref={controls}
-        enabled={!selected}
+        enabled={!selected && walk < 0}
         enableDamping
-        minDistance={selected ? 3 : 8}
+        minDistance={walk >= 0 ? 0.1 : selected ? 3 : 8}
         maxDistance={45}
-        maxPolarAngle={Math.PI / 2.2}
+        maxPolarAngle={walk >= 0 ? Math.PI : Math.PI / 2.2}
       />
     </>
   );
@@ -593,35 +637,56 @@ class Boundary extends Component {
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  componentDidCatch(error) {
+    this.props.onFailure(error instanceof NoWebGL ? "webgl" : "scene");
+  }
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
+const requestedLite =
+  new URLSearchParams(location.search).get("quality") === "lite";
 function App() {
   const [map, setMap] = useState(false);
-  const [gpu] = useState(() => {
-    try {
-      const gl = document.createElement("canvas").getContext("webgl2");
-      if (!gl) return false;
-      const info = gl.getExtension("WEBGL_debug_renderer_info");
-      const software =
-        info &&
-        /swiftshader|llvmpipe/i.test(
-          gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
-        );
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      return software ? "software" : "hardware";
-    } catch {
-      return false;
-    }
-  });
+  const [failure, setFailure] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const lite = requestedLite || attempt > 0;
+  const [compact, setCompact] = useState(
+    () => matchMedia("(max-width:760px)").matches,
+  );
+  const [ready, setReady] = useState(false);
+  const [software, setSoftware] = useState(false);
+  const [motionOverride, setMotion] = useState(null);
+  const motion =
+    motionOverride ??
+    ((ready || map) &&
+      !software &&
+      !lite &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const retry = () => {
+    if (failure === "scene") resetFarmAssets();
+    setAttempt((i) => i + 1);
+    setReady(false);
+    setFailure(null);
+  };
+  const fail = (reason) => {
+    setReady(false);
+    setFailure(reason);
+  };
+  const world = useRef();
+  useEffect(() => {
+    const el = world.current;
+    const lost = (e) => {
+      if (!el.contains(e.target)) return;
+      e.preventDefault();
+      fail("lost");
+    };
+    el.addEventListener("webglcontextlost", lost, true);
+    return () => el.removeEventListener("webglcontextlost", lost, true);
+  }, []);
+  const [walk, setWalk] = useState(-1);
   const [fr, setFr] = useState(false),
     [selected, choose] = useState(null),
-    [motion, setMotion] = useState(
-      () =>
-        gpu !== "software" &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ),
     [tour, setTour] = useState(false);
   useEffect(() => {
     document.documentElement.lang = fr ? "fr" : "en";
@@ -641,6 +706,7 @@ function App() {
     return () => window.removeEventListener("scroll", update);
   }, [selected]);
   const select = (z) => {
+    setWalk(-1);
     choose(z);
     setProgress(0);
     requestAnimationFrame(() =>
@@ -650,7 +716,7 @@ function App() {
   const t = (en, f) => (fr ? f : en);
   return (
     <>
-      <header hidden={!!selected}>
+      <header hidden={!!selected || walk >= 0}>
         <a href="/" className="brand">
           <svg
             width="40"
@@ -680,7 +746,7 @@ function App() {
         </button>
       </header>
       <main>
-        <section className="intro" hidden={!!selected || map || !gpu}>
+        <section className="intro" hidden={!!selected || walk >= 0 || map}>
           <p className="eyebrow">
             {t("Normandy, France", "Normandie, France")}
           </p>
@@ -703,8 +769,8 @@ function App() {
         </section>
         <section ref={story} className={selected ? "story active" : "story"}>
           <div className="explore">
-            <div className="world">
-              {gpu && (
+            <div className="world" ref={world}>
+              {walk < 0 && (
                 <button
                   className="switch"
                   style={{
@@ -715,12 +781,19 @@ function App() {
                     background: "#14241d",
                     color: "#ffe5ae",
                   }}
-                  onClick={() => setMap(!map)}
+                  onClick={() => {
+                    setReady(false);
+                    setMap(!map);
+                  }}
                 >
-                  {map ? "3D" : t("Map", "Carte")}
+                  {map
+                    ? failure
+                      ? t("Farm", "Ferme")
+                      : "3D"
+                    : t("Map", "Carte")}
                 </button>
               )}
-              {map || !gpu ? (
+              {map ? (
                 <Atlas
                   motion={motion}
                   progress={progress}
@@ -728,20 +801,45 @@ function App() {
                   selected={selected}
                   select={select}
                 />
+              ) : failure ? (
+                <StillTour
+                  zones={zones}
+                  selected={selected}
+                  walk={walk}
+                  fr={fr}
+                  select={select}
+                  reason={failure}
+                  retry={retry}
+                  attempt={attempt}
+                />
               ) : (
-                <Boundary
-                  fallback={
-                    <Atlas fr={fr} selected={selected} select={select} />
-                  }
-                >
+                <Boundary key={attempt} onFailure={fail}>
+                  {!ready && (
+                    <div className="sceneLoading" role="status">
+                      {t("Loading 3D…", "Chargement 3D…")}
+                    </div>
+                  )}
                   <Canvas
                     frameloop={motion ? "always" : "demand"}
-                    gl={{ antialias: gpu !== "software" }}
-                    shadows
+                    gl={(canvas) => createFarmRenderer(canvas, lite)}
+                    onCreated={({ gl }) => {
+                      setCompact(gl.farmCompact);
+                      setSoftware(gl.farmSoftware);
+                      setReady(true);
+                    }}
+                    shadows={!lite}
                     camera={{ position: [4, 21, 26], fov: 44 }}
-                    dpr={[1, 1.5]}
+                    dpr={
+                      lite
+                        ? Math.min(1, 1440 / Math.max(innerWidth, innerHeight))
+                        : compact
+                          ? 1
+                          : [1, 1.5]
+                    }
                   >
                     <Scene
+                      software={compact}
+                      walk={walk}
                       selected={selected}
                       choose={select}
                       motion={motion}
@@ -788,7 +886,36 @@ function App() {
                   {t("Next", "Suite")} →
                 </button>
               )}
-              {!selected && (
+              {!map && !selected && (
+                <>
+                  {walk >= 0 && (
+                    <button className="walkBack" onClick={() => setWalk(-1)}>
+                      ← {t("Overview", "Vue générale")}
+                    </button>
+                  )}
+                  <button
+                    className="walk"
+                    onClick={() => setWalk(walk === 2 ? -1 : walk + 1)}
+                  >
+                    {t(
+                      [
+                        "Walk the farm",
+                        "Walk to the pavilion",
+                        "Step inside",
+                        "Return to the farm",
+                      ][walk + 1],
+                      [
+                        "Visiter à pied",
+                        "Aller au pavillon",
+                        "Entrer",
+                        "Retour à la ferme",
+                      ][walk + 1],
+                    )}{" "}
+                    <span>→</span>
+                  </button>
+                </>
+              )}
+              {!selected && walk < 0 && (
                 <button
                   className="areas"
                   onClick={() =>
@@ -800,7 +927,7 @@ function App() {
                   ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
                 </button>
               )}
-              <span className="note">
+              <span className="note" hidden={walk >= 0}>
                 {t(
                   "Concept model · not a site plan",
                   "Maquette conceptuelle · non contractuelle",
