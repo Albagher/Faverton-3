@@ -1,0 +1,21 @@
+# Faverton • Interactive farm / Ferme interactive
+
+## English
+
+Use feature/frontend-3d. With Node 24, run `npm install --no-package-lock`, then `npm run dev`. Run `npm run build` for Vercel. No lockfile or test and lint scripts are provided. Test WebGL2 and the SVG map, both languages, five destinations, guided navigation, motion controls and scrolling at phone and desktop sizes.
+
+The overview leads from the river and energy systems through cultivation and recycling to the workshop terrace and guest houses. Drag to orbit and pinch or scroll to zoom. Select a numbered marker or building to enter a chapter. Scroll through its camera path and use Overview to return.
+
+Landscape.jsx batches original seeded geometry by shape and material. Local coordinates in each Estate are relative to the zone anchors in main.jsx. The river follows the terrain function. A time uniform moves ripples downstream and a localized disturbance suggests a wake. Rotation and water speed are illustrative, without fluid simulation. Lighting uses the Three.js RoomEnvironment (MIT), a warm directional sun and atmospheric fog. No third-party photos or models are included. Waterotor and HomeBiogas are conceptual references only. Equipment and facilities are proposals, with no verified dimensions or performance.
+
+## Français
+
+Utiliser la branche feature/frontend-3d avec Node 24. Exécuter `npm install --no-package-lock`, puis `npm run dev`. Pour Vercel, lancer `npm run build`. Le dépôt ne fournit ni fichier de verrouillage ni scripts de test ou de lint. Vérifier WebGL2 et la carte SVG, les deux langues, les cinq destinations, la visite guidée, les animations et le défilement sur ordinateur et mobile.
+
+La visite relie la rivière et les installations énergétiques aux cultures, au recyclage, à la terrasse de formation et aux hébergements. Faire glisser pour tourner, pincer ou utiliser la molette pour zoomer. Sélectionner un repère ou un bâtiment, puis faire défiler le chapitre. Le bouton Vue générale ramène à la ferme.
+
+Landscape.jsx regroupe les géométries procédurales originales par forme et matériau. Les coordonnées de chaque Estate dépendent des points définis dans main.jsx. La rivière suit le relief. Le shader anime les rides vers l’aval et suggère un sillage localisé, sans simulation hydraulique. L’éclairage associe RoomEnvironment de Three.js (MIT), un soleil chaud et de la brume. Aucune photo ni maquette externe. Waterotor et HomeBiogas servent de références conceptuelles. Les équipements et bâtiments sont envisagés, sans dimensions ni performances validées.
+
+SwiftShader and llvmpipe start in reduced motion to avoid saturating software WebGL. Use the motion toggle below the scene to enable animation. Hardware WebGL follows the operating system preference.
+
+Avec SwiftShader et llvmpipe, les animations sont réduites par défaut pour limiter la charge du rendu logiciel. Le bouton sous la scène permet de les activer. Le rendu matériel suit les préférences du système.
