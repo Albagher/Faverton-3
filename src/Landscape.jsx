@@ -1,7 +1,13 @@
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { canopy, meadow, riverMirror, lanternHalo } from "./Surfaces.js";
+import {
+  canopy,
+  meadow,
+  riverMirror,
+  riverGeometry,
+  lanternHalo,
+} from "./Surfaces.js";
 import React, { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as T from "three";
 import { Environment } from "@react-three/drei";
 import { useScans, projectSurface, Pavilion, Contacts } from "./Materials.jsx";
@@ -20,7 +26,7 @@ const wood = "#8b5135",
   slate = "#344452",
   leaf = "#598232",
   steel = "#bbc7bb";
-function build(zone, scans) {
+function build(zone, scans, lite) {
   let seed = 1234;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const root = new T.Group(),
@@ -119,7 +125,7 @@ function build(zone, scans) {
           a,
           0,
         );
-      const near = x > -12 && x < 10 && z > 1.8 && z < 12;
+      const near = !lite && x > -12 && x < 10 && z > 1.8 && z < 12;
       if (near) {
         for (let l = 0; l < (x < 1 ? 9 : 4); l++) {
           const az = next() * pi * 2;
@@ -850,7 +856,8 @@ function build(zone, scans) {
 }
 export function Estate({ zone, motion }) {
   const scans = useScans();
-  const model = useMemo(() => build(zone, scans), [zone, scans]);
+  const lite = useThree((s) => s.gl.farmLite);
+  const model = useMemo(() => build(zone, scans, lite), [zone, scans, lite]);
   useFrame((_, dt) => {
     if (motion) model.userData.wind.value += dt * 1.7;
   });
@@ -939,8 +946,9 @@ function Rotor({ motion, x, z, water = false }) {
     </group>
   );
 }
-function Stream({ motion }) {
-  const mirror = useMemo(() => riverMirror(river), []);
+const lightRiver = riverGeometry(river);
+function Stream({ motion, compact }) {
+  const mirror = useMemo(() => riverMirror(river, compact), [compact]);
   useFrame((_, dt) => {
     if (motion) mirror.material.uniforms.flow.value += dt;
   });
@@ -954,14 +962,27 @@ function Stream({ motion }) {
   return <primitive object={mirror} />;
 }
 export default function Landscape({ motion }) {
+  const compact = useThree((s) => s.gl.farmCompact);
+  const lite = useThree((s) => s.gl.farmLite);
   return (
     <>
-      <Environment
-        files="/materials/DayEnvironmentHDRI016_1K_HDR.exr"
-        environmentIntensity={0.47}
-      />
+      {compact ? (
+        <hemisphereLight args={["#fff3dc", "#736852", 0.68]} />
+      ) : (
+        <Environment
+          files="/materials/DayEnvironmentHDRI016_1K_HDR.exr"
+          environmentIntensity={0.47}
+        />
+      )}
       <Estate motion={motion} />
-      <Stream motion={motion} />
+      {lite ? (
+        <mesh position={[0, -0.074, 0]} rotation={[-pi / 2, 0, 0]}>
+          <primitive attach="geometry" object={lightRiver} />
+          <meshStandardMaterial color="#388381" roughness={0.3} />
+        </mesh>
+      ) : (
+        <Stream motion={motion} compact={compact} />
+      )}
       <Rotor motion={motion} x={-9} z={-8} />
       <Rotor motion={motion} x={-4.9} z={-9} />
       <Rotor water motion={motion} x={river(-5)} z={-5} />

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { useLoader } from "@react-three/fiber";
+import { useLoader, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as T from "three";
 
@@ -10,8 +10,18 @@ const files = scans.flatMap((name) =>
   ),
 );
 files.push("/materials/LeafSet010_1K-JPG_Opacity.webp");
+const compactFiles = files.map((url) =>
+  url.replace("/materials/", "/materials/mobile/"),
+);
+// Remove rejected Suspense entries before a new network attempt.
+export function resetFarmAssets() {
+  useGLTF.clear("/pavilion.glb");
+  useLoader.clear(T.TextureLoader, compactFiles);
+  useLoader.clear(T.TextureLoader, files);
+}
 export function useScans() {
-  const loaded = useLoader(T.TextureLoader, files);
+  const compact = useThree((s) => s.gl.farmCompact);
+  const loaded = useLoader(T.TextureLoader, compact ? compactFiles : files);
   return useMemo(() => {
     const maps = {};
     for (const [i, name] of scans.entries()) {

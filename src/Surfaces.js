@@ -111,17 +111,21 @@ export function meadow(rand, grassMaps) {
   return mat;
 }
 
-export function riverMirror(river) {
+export function riverGeometry(river) {
   // Reflector expects the reflecting plane in local XY, with its normal along +Z.
   const geo = new T.PlaneGeometry(3.55, 108, 1, 432);
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + river(-p.getY(i)));
-  const mirror = new Reflector(geo, {
-    textureWidth: 512,
-    textureHeight: 512,
+  return geo;
+}
+export function riverMirror(river, compact) {
+  const mirror = new Reflector(riverGeometry(river), {
+    textureWidth: compact ? 256 : 512,
+    textureHeight: compact ? 256 : 512,
     multisample: 0,
     clipBias: 0.0001,
   });
+  if (compact) mirror.getRenderTarget().texture.type = T.UnsignedByteType;
   mirror.rotation.x = -Math.PI / 2;
   mirror.position.y = -0.074;
   // Reuse a stationary reflection between updates while the ripple shader keeps moving.

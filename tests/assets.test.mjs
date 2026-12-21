@@ -30,13 +30,24 @@ test("all PBR channels and the outdoor lighting map are present", () => {
     const maps = ["Color", "NormalGL", "Roughness"];
     if (id === "LeafSet010") maps.push("Opacity");
     for (const channel of maps) {
-      const data = asset("materials/" + id + "_1K-JPG_" + channel + ".webp");
-      assert.equal(data.toString("ascii", 8, 12), "WEBP");
-      assert.equal(data.readUInt32LE(4) + 8, data.length);
+      for (const base of ["materials/", "materials/mobile/"]) {
+        const data = asset(base + id + "_1K-JPG_" + channel + ".webp");
+        assert.equal(data.toString("ascii", 8, 12), "WEBP");
+        assert.equal(data.readUInt32LE(4) + 8, data.length);
+      }
     }
   }
   assert.equal(
     asset("materials/DayEnvironmentHDRI016_1K_HDR.exr").readUInt32LE(0),
     20000630,
   );
+});
+
+test("every still-tour stop has a landscape and portrait render", () => {
+  for (const width of [1440, 480])
+    for (let i = 0; i < 4; i++) {
+      const data = asset(`views/${width}-${i}.jpg`);
+      assert.equal(data.readUInt16BE(0), 0xffd8);
+      assert.equal(data.readUInt16BE(data.length - 2), 0xffd9);
+    }
 });

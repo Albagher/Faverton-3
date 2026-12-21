@@ -13,3 +13,7 @@ while read -r repo path hash; do
     convert "$src" -strip -quality 87 "public/materials/$(basename "$src" .jpg).webp"
   fi
 done <tools/materials.sha256.txt
+mkdir -p public/materials/mobile
+for img in public/materials/*.webp; do
+  convert "$img" -resize 512x512 -quality 83 "public/materials/mobile/${img##*/}"
+done

@@ -54,3 +54,13 @@ Le modèle Blender comprend l’ossature, les portes coulissantes, les assemblag
 The [Zuujis CC0 mirror](https://github.com/zuujis-cc0) supplied the 1K originals. Run `bash tools/pack-materials.sh` with ImageMagick, curl and sha256sum to check the original files against tools/materials.sha256.txt and encode the runtime WebP textures. Only the color maps use sRGB. Normals follow OpenGL conventions. The EXR is unmodified. No network request to the source hosts is required at runtime.
 
 Le [miroir Zuujis CC0](https://github.com/zuujis-cc0) fournit les originaux 1K. La commande `bash tools/pack-materials.sh` utilise ImageMagick, curl et sha256sum pour vérifier les empreintes des fichiers sources et produire les textures WebP. Seules les couleurs utilisent sRGB. Les normales suivent la convention OpenGL. Le fichier EXR est inchangé. Le site sert ces ressources localement.
+
+## Graphics recovery / Récupération de l’affichage
+
+The site requests WebGL 2 directly on the scene canvas. Small viewports, software rendering, missing float render targets and manual retries use the lighter profile with 512px maps, a 256px reflection and no EXR. When WebGL is unavailable, the context is lost or the scene fails to load, the notice explains which event occurred. Retry 3D creates a fresh renderer. The still tour uses local screenshots of the same four views with the site interface hidden. It retains destination navigation and the Map switch. Orbit and continuous camera motion need working WebGL 2.
+
+Le site demande WebGL 2 directement sur le canevas de la scène. Les petits écrans, le rendu logiciel, les navigateurs sans cible flottante et les nouvelles tentatives utilisent des textures de 512 px, un reflet de 256 px et aucun fichier EXR. Un message distingue l’absence de WebGL, la perte du contexte et un échec du chargement. Réessayer la 3D relance le moteur. La visite en images utilise quatre vues locales du site sans interface et conserve les destinations et la carte. La rotation libre et les mouvements continus nécessitent WebGL 2.
+
+Open `/?quality=lite` to start the interactive scene with reduced GPU load. This preset and Retry 3D use compact maps, no multisampling or shadow maps, a single-pass river and on-demand rendering by default. Orbit, zoom and walkthrough stops remain available. Neither mode can enable WebGL when the browser has disabled it.
+
+Ouvrir `/?quality=lite` pour limiter la charge graphique. Ce réglage et Réessayer la 3D utilisent les textures compactes, sans anticrénelage multisample ni cartes d’ombres, avec une rivière en une passe et un rendu à la demande par défaut. La rotation, le zoom et les étapes de la visite restent disponibles. WebGL doit être autorisé par le navigateur.

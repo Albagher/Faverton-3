@@ -1,3 +1,5 @@
+import { resetFarmAssets } from "./Materials.jsx";
+import { StillTour, createFarmRenderer, NoWebGL } from "./Display.jsx";
 import { Horizon } from "./Horizon.jsx";
 import { enterStop, frameStop } from "./Walk.js";
 import React, { useState, useEffect, useRef, Component } from "react";
@@ -635,36 +637,56 @@ class Boundary extends Component {
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  componentDidCatch(error) {
+    this.props.onFailure(error instanceof NoWebGL ? "webgl" : "scene");
+  }
   render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
+    return this.state.failed ? null : this.props.children;
   }
 }
+const requestedLite =
+  new URLSearchParams(location.search).get("quality") === "lite";
 function App() {
   const [map, setMap] = useState(false);
-  const [gpu] = useState(() => {
-    try {
-      const gl = document.createElement("canvas").getContext("webgl2");
-      if (!gl) return false;
-      const info = gl.getExtension("WEBGL_debug_renderer_info");
-      const software =
-        info &&
-        /swiftshader|llvmpipe/i.test(
-          gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
-        );
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      return software ? "software" : "hardware";
-    } catch {
-      return false;
-    }
-  });
+  const [failure, setFailure] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const lite = requestedLite || attempt > 0;
+  const [compact, setCompact] = useState(
+    () => matchMedia("(max-width:760px)").matches,
+  );
+  const [ready, setReady] = useState(false);
+  const [software, setSoftware] = useState(false);
+  const [motionOverride, setMotion] = useState(null);
+  const motion =
+    motionOverride ??
+    ((ready || map) &&
+      !software &&
+      !lite &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const retry = () => {
+    if (failure === "scene") resetFarmAssets();
+    setAttempt((i) => i + 1);
+    setReady(false);
+    setFailure(null);
+  };
+  const fail = (reason) => {
+    setReady(false);
+    setFailure(reason);
+  };
+  const world = useRef();
+  useEffect(() => {
+    const el = world.current;
+    const lost = (e) => {
+      if (!el.contains(e.target)) return;
+      e.preventDefault();
+      fail("lost");
+    };
+    el.addEventListener("webglcontextlost", lost, true);
+    return () => el.removeEventListener("webglcontextlost", lost, true);
+  }, []);
   const [walk, setWalk] = useState(-1);
   const [fr, setFr] = useState(false),
     [selected, choose] = useState(null),
-    [motion, setMotion] = useState(
-      () =>
-        gpu !== "software" &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ),
     [tour, setTour] = useState(false);
   useEffect(() => {
     document.documentElement.lang = fr ? "fr" : "en";
@@ -724,10 +746,7 @@ function App() {
         </button>
       </header>
       <main>
-        <section
-          className="intro"
-          hidden={!!selected || walk >= 0 || map || !gpu}
-        >
+        <section className="intro" hidden={!!selected || walk >= 0 || map}>
           <p className="eyebrow">
             {t("Normandy, France", "Normandie, France")}
           </p>
@@ -750,8 +769,8 @@ function App() {
         </section>
         <section ref={story} className={selected ? "story active" : "story"}>
           <div className="explore">
-            <div className="world">
-              {gpu && walk < 0 && (
+            <div className="world" ref={world}>
+              {walk < 0 && (
                 <button
                   className="switch"
                   style={{
@@ -762,12 +781,19 @@ function App() {
                     background: "#14241d",
                     color: "#ffe5ae",
                   }}
-                  onClick={() => setMap(!map)}
+                  onClick={() => {
+                    setReady(false);
+                    setMap(!map);
+                  }}
                 >
-                  {map ? "3D" : t("Map", "Carte")}
+                  {map
+                    ? failure
+                      ? t("Farm", "Ferme")
+                      : "3D"
+                    : t("Map", "Carte")}
                 </button>
               )}
-              {map || !gpu ? (
+              {map ? (
                 <Atlas
                   motion={motion}
                   progress={progress}
@@ -775,21 +801,44 @@ function App() {
                   selected={selected}
                   select={select}
                 />
+              ) : failure ? (
+                <StillTour
+                  zones={zones}
+                  selected={selected}
+                  walk={walk}
+                  fr={fr}
+                  select={select}
+                  reason={failure}
+                  retry={retry}
+                  attempt={attempt}
+                />
               ) : (
-                <Boundary
-                  fallback={
-                    <Atlas fr={fr} selected={selected} select={select} />
-                  }
-                >
+                <Boundary key={attempt} onFailure={fail}>
+                  {!ready && (
+                    <div className="sceneLoading" role="status">
+                      {t("Loading 3D…", "Chargement 3D…")}
+                    </div>
+                  )}
                   <Canvas
                     frameloop={motion ? "always" : "demand"}
-                    gl={{ antialias: gpu !== "software" }}
-                    shadows
+                    gl={(canvas) => createFarmRenderer(canvas, lite)}
+                    onCreated={({ gl }) => {
+                      setCompact(gl.farmCompact);
+                      setSoftware(gl.farmSoftware);
+                      setReady(true);
+                    }}
+                    shadows={!lite}
                     camera={{ position: [4, 21, 26], fov: 44 }}
-                    dpr={[1, 1.5]}
+                    dpr={
+                      lite
+                        ? Math.min(1, 1440 / Math.max(innerWidth, innerHeight))
+                        : compact
+                          ? 1
+                          : [1, 1.5]
+                    }
                   >
                     <Scene
-                      software={gpu === "software"}
+                      software={compact}
                       walk={walk}
                       selected={selected}
                       choose={select}
@@ -837,7 +886,7 @@ function App() {
                   {t("Next", "Suite")} →
                 </button>
               )}
-              {gpu && !map && !selected && (
+              {!map && !selected && (
                 <>
                   {walk >= 0 && (
                     <button className="walkBack" onClick={() => setWalk(-1)}>
