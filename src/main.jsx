@@ -1,56 +1,892 @@
-import React,{useState,useEffect,useRef,Component} from 'react';
-import {createRoot} from 'react-dom/client';
-import {Canvas,useFrame} from '@react-three/fiber';
-import {OrbitControls, Sky, Html, ContactShadows} from '@react-three/drei';
-import './style.css';
-import Landscape from './Landscape.jsx';
-import Services from './Services.jsx';
-const zones=[
-['energy','Green energy','Énergies vertes','Solar, wind, river energy and biogas.','Solaire, éolien, hydraulique et biogaz.',[-7,0,-4]],
-['farm','Sustainable agriculture','Agriculture durable','Hydroponics and aquaponics.','Hydroponie et aquaponie.',[6,0,-4]],
-['culture','Arts & learning','Arts et formation','Artist residencies and farmer workshops.','Résidences artistiques et ateliers agricoles.',[-6,0,5]],
-['stay','Nature & hospitality','Nature et accueil','Tourism, coworking and local food.','Tourisme, coworking et produits locaux.',[6,0,5]],
-['cycle','Circular resources','Ressources circulaires','Water reuse and organic waste recovery.','Réutilisation de l’eau et valorisation des déchets.',[0,0,0]]];
-const chapters={"energy":[["Solar power","Énergie solaire","Compare panel capacity and annual output in the simulator below.","Testez la puissance des panneaux et estimez leur production annuelle plus bas."],["River energy","Énergie hydraulique","Seasonal flow measurements would help assess a river turbine.","Des mesures du courant au fil des saisons aideraient à évaluer une hydrolienne."],["Wind power","Énergie éolienne","Measure wind at hub height before choosing a turbine.","Mesurer le vent à hauteur du moyeu pour choisir une éolienne."],["Biogas","Biogaz","Food scraps could supply cooking gas and digestate for the farm.","Les restes alimentaires pourraient fournir du gaz de cuisson et du digestat pour la ferme."]],"farm":[["The nursery","La pépinière","Start mint and thyme from cuttings.","Bouturer la menthe et le thym."],["Hydroponics","Hydroponie","A circulating nutrient solution feeds plant roots.","Une solution nutritive circule au contact des racines."],["Aquaponics","Aquaponie","Bacteria convert fish waste into nutrients for plants.","Des bactéries transforment les rejets des poissons en nutriments pour les plantes."]],"culture":[["Open studio","Atelier ouvert","Meet artists working with farm materials.","Rencontrez les artistes qui travaillent les matières de la ferme."],["Field workshops","Ateliers agricoles","Growers compare water use across growing methods.","Les agriculteurs comparent la consommation d’eau selon le mode de culture."],["Family days","En famille","Follow a seed from the greenhouse to the kitchen.","Suivez une graine de la serre à la cuisine."]],"stay":[["A night outdoors","Une nuit au vert","Choose between a yurt and a tiny house in the proposed retreat.","Le projet prévoit des nuits en yourte ou en tiny house."],["A quiet desk","Un bureau au calme","Work with a view over the growing beds.","Travaillez face aux cultures."],["At the table","À table","Weekend menus would follow the harvest.","Les récoltes guideraient les menus du week-end."]],"cycle":[["Rainwater","Eau de pluie","Collect runoff from greenhouse roofs.","Recueillir la pluie sur les toits des serres."],["Irrigation","Arrosage","Match watering to soil moisture.","Adapter les apports à l’humidité du sol."],["Compost","Compost","Return composted plant residues to the orchard.","Enrichir le sol du verger avec les résidus végétaux compostés."]]};
-function Block({p,s,c,onClick,rotation}){return <mesh castShadow receiveShadow position={p} rotation={rotation} onClick={onClick}><boxGeometry args={s}/><meshStandardMaterial color={c} roughness={.85}/></mesh>}
-function Scene({selected,choose,motion,fr,progress}){const controls=useRef(),focused=useRef(false);useFrame(({camera},dt)=>{if(!controls.current)return;if(!selected){if(focused.current){controls.current.target.set(0,0,0);camera.position.set(19,18,23);controls.current.update();focused.current=false}return}focused.current=true;if(!motion)progress=0;const p=selected[5],[start,sweep,height,dist]=[[.35,1.55,9,12],[2.5,-1.45,7,10],[.8,1.1,6,9],[2.15,-1.5,7,11],[.15,2.4,11,10]][zones.indexOf(selected)],u=progress*progress*(3-2*progress),a=start+u*sweep,r=dist+(6-dist)*u;const k=motion?1-Math.exp(-dt*3):1;camera.position.lerp({x:p[0]+Math.cos(a)*r,y:height+(3.4-height)*u,z:p[2]+Math.sin(a)*r},k);controls.current.target.lerp({x:p[0],y:.8,z:p[2]},k);controls.current.update()});return <><color attach="background" args={['#e7c9a0']}/><fog attach="fog" args={['#e7c9a0',38,95]}/><Sky sunPosition={[-20,8,-12]} turbidity={7} rayleigh={2}/><ambientLight intensity={.65}/><hemisphereLight args={['#fff1d6','#40543b',1.1]}/><directionalLight position={[-10,20,8]} color="#ffd6a0" intensity={3} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024}/><Landscape motion={motion}/><ContactShadows position={[0,.03,0]} scale={25} opacity={.45} blur={2.5} far={5}/><Block p={[0,-.5,0]} s={[23,1,20]} c="#71915c"/><Block p={[0,.02,0]} s={[1.4,.08,20]} c="#d5c2a1"/><Block p={[0,.02,0]} s={[23,.08,1.4]} c="#d5c2a1"/>{zones.map(z=><group key={z[0]} position={z[5]} onClick={e=>{e.stopPropagation();choose(z)}}>{!selected&&<Html position={[0,3.4,0]} center><button className="hotspot" onClick={e=>{e.stopPropagation();choose(z)}}>{z[fr?2:1]} ↗</button></Html>}{z[0]==='cycle'?<group>{[-.85,.85].map(x=><mesh key={x} position={[x,.92,0]}><cylinderGeometry args={[.74,.74,1.8,24]}/><meshStandardMaterial color="#507c7a"/></mesh>)}<Block p={[0,1.86,0]} s={[2,.12,.15]} c="#c8d4cd"/></group>:z[0]==='energy'?Array.from({length:6},(_,i)=><Block key={i} p={[(i%3-1)*1.5,.7,Math.floor(i/3)*1.7-1]} s={[1.3,.12,1.4]} rotation={[-.35,0,0]} c="#284b69"/>):z[0]==='farm'?Array.from({length:4},(_,i)=><Block key={i} p={[(i-1.5)*1.1,.3,0]} s={[.8,.6,4]} c="#a9cc78"/>):<>{[-.95,.95].map(x=><Block key={x} p={[x,.93,1.26]} s={[.68,.78,.06]} c="#375761"/>)}<Block p={[0,.64,1.28]} s={[.65,1.28,.08]} c="#865032"/><Block p={[0,.12,1.8]} s={[3.5,.2,1.1]} c="#bc9565"/>{z[0]==='stay'&&<group position={[2.8,0,0]}><mesh position={[0,.6,0]}><cylinderGeometry args={[1,1,1.2,20]}/><meshStandardMaterial color="#eedabc"/></mesh><mesh position={[0,1.5,0]}><coneGeometry args={[1.15,.65,20]}/><meshStandardMaterial color="#bd8054"/></mesh></group>}<Block p={[0,.8,0]} s={[3,1.6,2.5]} c={z[0]==='cycle'?'#9ba987':'#f1dfbd'}/><mesh position={[0,2,0]} rotation={[0,Math.PI/4,0]}><coneGeometry args={[2.3,1.1,4]}/><meshStandardMaterial color="#815c43"/></mesh></>}</group>)}{Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return <group key={i} position={[10*Math.cos(a),0,9*Math.sin(a)]}><mesh position={[0,.6,0]}><cylinderGeometry args={[.12,.16,1.2,8]}/><meshStandardMaterial color="#79583d"/></mesh><mesh position={[0,1.6,0]}><sphereGeometry args={[.8,10,8]}/><meshStandardMaterial color="#3e6947"/></mesh></group>})}<OrbitControls ref={controls} enabled={!selected} enableDamping minDistance={selected?3:8} maxDistance={45} maxPolarAngle={Math.PI/2.2}/></>}
-function Atlas({fr,selected,select,motion,progress}){
-const index=zones.indexOf(selected),[cx,cy]=[[27,21],[74,20],[28,69],[75,69],[50,47]][index]||[50,50], zoom=selected?1.56+(motion?progress*.35:0):1;
-const pan= v=>Math.max(100-100*zoom,Math.min(0,50-v*zoom));
-const transition=motion?'transform 1.15s cubic-bezier(.22,.7,.22,1)':'none';
-return <div style={{position:'absolute',inset:0,background:'#c5cf9f'}}>
-<style>{'.pin:hover,.pin:focus-visible{outline:3px solid #fff4bf;outline-offset:3px}.world .note{font-size:11px;background:#102b22ed;color:#fff4db;border-radius:6px;max-width:62%}.world .switch{position:absolute;bottom:12px;right:12px;z-index:6;background:#102b22;color:#ffe9b8;padding:8px 14px;border-radius:20px}.world .switch:hover{background:#35604b}'}</style>
-<div style={{position:'absolute',inset:0,transformOrigin:'0 0',transition,transform:'translate('+pan(cx)+'%,'+pan(cy)+'%) scale('+zoom+')'}}>
-<svg width="100%" height="100%" viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true">
-<defs>
-<linearGradient id="sun" x2="1" y2="1"><stop stopColor="#ffe59e"/><stop offset=".48" stopColor="#b5c882"/><stop offset="1" stopColor="#577951"/></linearGradient>
-<linearGradient id="stream"><stop stopColor="#316a70"/><stop offset=".6" stopColor="#70b5b4"/><stop offset="1" stopColor="#398687"/></linearGradient>
-<radialGradient id="crown" cx=".28" cy=".2" r=".8"><stop stopColor="#a1b95e"/><stop offset=".54" stopColor="#608749"/><stop offset="1" stopColor="#275439"/></radialGradient>
-<pattern id="soil" width="31" height="27" patternUnits="userSpaceOnUse"><path d="M2 5l2 3 2-4M19 16l2 3 3-4" stroke="#344c28" opacity=".2" fill="none"/></pattern>
-<pattern id="crop" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V13" stroke="#799567" strokeWidth="5"/></pattern>
-<g id="tree"><ellipse cx="6" cy="5" rx="13" ry="9" fill="#263e30" opacity=".23"/><circle r="11" fill="url(#crown)"/><circle cx="-3" cy="-3" r="8" fill="url(#crown)"/></g>
-<g id="house"><path d="M-39 15h78l12 12h-76Z" fill="#334730" opacity=".3"/><rect x="-39" y="-19" width="78" height="38" fill="#ae5d40"/><path d="M-39 0v-19h78V0Z" fill="#ebaa75"/><path d="M-39 0h78" stroke="#fff1ce" strokeWidth="2"/></g></defs>
-<rect width="800" height="520" fill="url(#sun)"/><path opacity=".83" fill="#90aa71" d="M0 0H415L380 240L0 295ZM435 283L800 234V520H470Z"/>
-<path fill="url(#crop)" d="M435 0H800V205L455 242ZM0 322L350 286L386 520H0Z"/>
-<rect width="800" height="520" fill="url(#soil)"/>
-{Array.from({length:36},(_,i)=><use key={i} href="#tree" x={125+i%12*20} y={12+Math.floor(i/12)*19}/>)}
-{Array.from({length:28},(_,i)=><use key={i} href="#tree" x={440+i%14*20} y={287+Math.floor(i/14)*19}/>)}
-<path fill="none" stroke="#f4e3ba" strokeWidth="16" d="M385 0Q382 236 400 260L448 520M0 290L800 221M215 100L400 260L595 96M205 365L400 260L601 370"/>
-<path d="M60 -20C-35 132 180 165 73 313S81 450 54 550" fill="none" stroke="url(#stream)" strokeWidth="53"/>
-<path d="M60 -20C-35 132 180 165 73 313S81 450 54 550" fill="none" stroke="#dcfff4" opacity=".56" strokeDasharray="9 38 24 56" strokeWidth="2">{motion&&<animate attributeName="stroke-dashoffset" from="127" to="0" dur="8s" repeatCount="indefinite"/>}</path>
-<g transform="translate(103 282) rotate(15)">{Array.from({length:12},(_,i)=><rect key={i} x={i*6-36} y="-11" width="5.6" height="22" fill="#a16e42"/>)}<path d="M-36 -10h72M-36 10h72" stroke="#684631" strokeWidth="3"/></g>
-{[136,324].map((x,i)=><g transform={'translate('+x+' '+(95+i*19)+')'} key={x}><path d="M0 0l26 22" stroke="#384c32" opacity=".35" strokeWidth="6"/><path d="M0 0v-28" stroke="#fcf5dd" strokeWidth="5"/><g transform="translate(0 -28)"><g>{motion&&<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur={i?'14s':'11s'} repeatCount="indefinite"/>}{[0,120,240].map(a=><path key={a} transform={'rotate('+a+')'} d="M0 0L-3 -11L0 -29L2 -10Z" fill="#fffbed"/>)}<circle r="3" fill="#b87145"/></g></g></g>)}
-{Array.from({length:39},(_,i)=><use key={i} href="#tree" x={i<16?729+32*Math.sin(i):126+(i-16)*25} y={i<16?20+i*32:485+12*Math.cos(i)}/>)}
-{[160,204,248].map(x=><g key={x} transform={'translate('+x+' 89) rotate(-12)'}><rect width="37" height="48" fill="#294965"/><path d="M18 0v48M0 16h37M0 32h37" stroke="#99c3cb"/></g>)}
-{[520,575,630].map(x=><g key={x}><rect x={x} y="61" width="44" height="81" rx="9" fill="#e1efe0" stroke="#739d88" strokeWidth="3"/><path d={'M'+(x+22)+' 61v81'} stroke="#a2c6af" strokeWidth="8"/></g>)}
-<use href="#house" x="206" y="350"/><use href="#house" x="266" y="375"/><use href="#house" x="560" y="350"/>
-{[632,675].map(x=><circle key={x} cx={x} cy="366" r="19" fill="#fff1d2" stroke="#c9986c" strokeWidth="4"/>)}
-{[382,418].map(x=><circle key={x} cx={x} cy="243" r="16" fill="#639ca3" stroke="#f4e3ba" strokeWidth="4"/>)}
-{[632,675].map(x=><g key={x} transform={'translate('+x+' 366)'}>{Array.from({length:8},(_,i)=><path key={i} transform={'rotate('+i*45+')'} d="M0 0L0 -18L12 -13Z" fill="#dbb27e" opacity=".45"/>)}<circle r="5" fill="#997451"/></g>)}
-{[206,266,560].map((x,i)=><g key={x} transform={'translate('+x+' '+[350,375,350][i]+')'}><rect x="-39" y="18" width="78" height="12" fill="#f3d9ae"/>{[-28,-14,14,28].map(a=><rect key={a} x={a-3} y="20" width="6" height="7" fill="#315754"/>)}<rect x="-4" y="19" width="8" height="11" fill="#6c452e"/></g>)}
-</svg></div>
-{zones.map((z,i)=>(!selected||selected===z)&&<button className="pin" key={z[0]} onClick={()=>select(z)} aria-pressed={selected===z} style={{position:'absolute',left:(selected?50:[28,74,28,74,50][i])+'%',top:(selected?75:[34,34,81,81,56][i])+'%',transform:'translate(-50%,-50%)',width:'max-content',maxWidth:'44%',fontSize:'clamp(12px,1vw,15px)',padding:'9px 12px',background:selected===z?'#ffe0a2':'#142d23',color:selected===z?'#142d23':'#fff8df',borderRadius:22,boxShadow:'0 3px 9px #142d2333'}}>{z[fr?2:1]}</button>)}
-</div>}
-class Boundary extends Component{state={failed:false};static getDerivedStateFromError(){return {failed:true}}render(){return this.state.failed?this.props.fallback:this.props.children}}
-function App(){const [map,setMap]=useState(false);const [gpu]=useState(()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch{return false}});const [fr,setFr]=useState(false),[selected,choose]=useState(null),[motion,setMotion]=useState(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches),[tour,setTour]=useState(false);useEffect(()=>{document.documentElement.lang=fr?'fr':'en'},[fr]);const [progress,setProgress]=useState(0);const story=useRef();useEffect(()=>{const update=()=>{if(!story.current)return;const b=story.current.getBoundingClientRect();setProgress(Math.max(0,Math.min(1,-b.top/Math.max(1,b.height-innerHeight))))};window.addEventListener('scroll',update,{passive:true});update();return()=>window.removeEventListener('scroll',update)},[selected]);const select=z=>{choose(z);setProgress(0);requestAnimationFrame(()=>story.current?.scrollIntoView({behavior:motion?'smooth':'auto'}))};const t=(en,f)=>fr?f:en;return <><header><a href="/" className="brand">faverton<span>.</span></a><small>GREEN FARMHOUSE</small><button onClick={()=>setFr(!fr)}>{fr?'English':'Français'}</button></header><main><section className="intro"><p className="eyebrow">{t('NORMANDY · A VISION FOR TOMORROW','NORMANDIE · UNE VISION POUR DEMAIN')}</p><h1>{t('A living ecosystem.','Un écosystème vivant.')}</h1><p>{t('Explore a proposed farm where nature, technology and community meet.','Explorez un projet de ferme où nature, technologie et communauté se rencontrent.')}</p></section><section ref={story} className={selected?"story active":"story"}><div className="explore"><div className="world">{gpu&&<button className="switch" style={{position:'absolute',bottom:12,right:12,zIndex:6,background:'#14241d',color:'#ffe5ae'}} onClick={()=>setMap(!map)}>{map?'3D':t('Map','Carte')}</button>}{map||!gpu?<Atlas motion={motion} progress={progress} fr={fr} selected={selected} select={select}/>:<Boundary fallback={<Atlas fr={fr} selected={selected} select={select}/>}><Canvas shadows camera={{position:[19,18,23],fov:48}} dpr={[1,1.5]}><Scene selected={selected} choose={select} motion={motion} fr={fr} progress={progress}/></Canvas></Boundary>}{selected&&<button style={{position:"absolute",top:12,left:12,zIndex:5,background:"#14241d",color:"white"}} onClick={()=>{setTour(false);select(null)}}>← {t("Overview","Vue générale")}</button>}{selected&&tour&&<button style={{position:"absolute",top:12,right:12,zIndex:5,background:"#14241d",color:"white"}} onClick={()=>{const next=zones[zones.indexOf(selected)+1];if(!next)setTour(false);select(next||null)}}>{t("Next","Suite")} →</button>}<span className="note">{t('Concept model · not a site plan','Maquette conceptuelle · non contractuelle')}</span></div><aside><div className="controls"><button onClick={()=>{setTour(!tour);select(tour?null:zones[0])}}>{tour?t('End tour','Quitter la visite'):t('Guided tour','Visite guidée')}</button><button onClick={()=>setMotion(!motion)} aria-pressed={!motion}>{t('Reduce motion','Réduire les animations')}</button></div><h2>{selected?selected[fr?2:1]:t('Choose your destination','Choisissez votre destination')}</h2>{selected&&<p>{selected[fr?4:3]}</p>}{tour&&selected&&<button onClick={()=>{const i=zones.indexOf(selected);if(i===zones.length-1){setTour(false);select(null)}else select(zones[i+1])}}>{t('Next stop','Étape suivante')}</button>}<nav aria-label={t('Farm areas','Espaces de la ferme')}>{zones.map(z=><button key={z[0]} aria-pressed={selected===z} onClick={()=>select(z)}>{z[fr?2:1]} <span>↗</span></button>)}</nav><button onClick={()=>{select(null);setTour(false)}}>{t('Overview','Vue générale')}</button></aside></div>{selected&&<div className="chapters">{chapters[selected[0]].map((c,i)=><article key={i}><small>0{i+1}</small><h2>{c[fr?1:0]}</h2><p>{c[fr?3:2]}</p></article>)}</div>}</section><Services fr={fr} selected={selected}/></main><footer>Faverton 3 · {t('Concept prototype','Prototype conceptuel')}</footer></>}
-createRoot(document.getElementById('root')).render(<App/>);
+import React, { useState, useEffect, useRef, Component } from "react";
+import { createRoot } from "react-dom/client";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, Sky, Html } from "@react-three/drei";
+import "./style.css";
+import Landscape, { Estate } from "./Landscape.jsx";
+import Services from "./Services.jsx";
+const zones = [
+  [
+    "energy",
+    "Green energy",
+    "Énergies vertes",
+    "Solar, wind, river energy and biogas.",
+    "Solaire, éolien, hydraulique et biogaz.",
+    [-7, 0, -4],
+  ],
+  [
+    "farm",
+    "Sustainable agriculture",
+    "Agriculture durable",
+    "Hydroponics and aquaponics.",
+    "Hydroponie et aquaponie.",
+    [6, 0, -4],
+  ],
+  [
+    "culture",
+    "Arts & learning",
+    "Arts et formation",
+    "Artist residencies and farmer workshops.",
+    "Résidences artistiques et ateliers agricoles.",
+    [-6, 0, 5],
+  ],
+  [
+    "stay",
+    "Nature & hospitality",
+    "Nature et accueil",
+    "Tourism, coworking and local food.",
+    "Tourisme, coworking et produits locaux.",
+    [6, 0, 5],
+  ],
+  [
+    "cycle",
+    "Circular resources",
+    "Ressources circulaires",
+    "Water reuse and organic waste recovery.",
+    "Réutilisation de l’eau et valorisation des déchets.",
+    [0, 0, 0],
+  ],
+];
+const chapters = {
+  energy: [
+    [
+      "Solar power",
+      "Énergie solaire",
+      "Compare panel capacity and annual output in the simulator below.",
+      "Testez la puissance des panneaux et estimez leur production annuelle plus bas.",
+    ],
+    [
+      "River energy",
+      "Énergie hydraulique",
+      "Seasonal flow measurements would help assess a river turbine.",
+      "Des mesures du courant au fil des saisons aideraient à évaluer une hydrolienne.",
+    ],
+    [
+      "Wind power",
+      "Énergie éolienne",
+      "Measure wind at hub height before choosing a turbine.",
+      "Mesurer le vent à hauteur du moyeu pour choisir une éolienne.",
+    ],
+    [
+      "Biogas",
+      "Biogaz",
+      "Food scraps could supply cooking gas and digestate for the farm.",
+      "Les restes alimentaires pourraient fournir du gaz de cuisson et du digestat pour la ferme.",
+    ],
+  ],
+  farm: [
+    [
+      "The nursery",
+      "La pépinière",
+      "Start mint and thyme from cuttings.",
+      "Bouturer la menthe et le thym.",
+    ],
+    [
+      "Hydroponics",
+      "Hydroponie",
+      "A circulating nutrient solution feeds plant roots.",
+      "Une solution nutritive circule au contact des racines.",
+    ],
+    [
+      "Aquaponics",
+      "Aquaponie",
+      "Bacteria convert fish waste into nutrients for plants.",
+      "Des bactéries transforment les rejets des poissons en nutriments pour les plantes.",
+    ],
+  ],
+  culture: [
+    [
+      "Open studio",
+      "Atelier ouvert",
+      "Meet artists working with farm materials.",
+      "Rencontrez les artistes qui travaillent les matières de la ferme.",
+    ],
+    [
+      "Field workshops",
+      "Ateliers agricoles",
+      "Growers compare water use across growing methods.",
+      "Les agriculteurs comparent la consommation d’eau selon le mode de culture.",
+    ],
+    [
+      "Family days",
+      "En famille",
+      "Follow a seed from the greenhouse to the kitchen.",
+      "Suivez une graine de la serre à la cuisine.",
+    ],
+  ],
+  stay: [
+    [
+      "A night outdoors",
+      "Une nuit au vert",
+      "Choose between a yurt and a tiny house in the proposed retreat.",
+      "Le projet prévoit des nuits en yourte ou en tiny house.",
+    ],
+    [
+      "A quiet desk",
+      "Un bureau au calme",
+      "Work with a view over the growing beds.",
+      "Travaillez face aux cultures.",
+    ],
+    [
+      "At the table",
+      "À table",
+      "Weekend menus would follow the harvest.",
+      "Les récoltes guideraient les menus du week-end.",
+    ],
+  ],
+  cycle: [
+    [
+      "Rainwater",
+      "Eau de pluie",
+      "Collect runoff from greenhouse roofs.",
+      "Recueillir la pluie sur les toits des serres.",
+    ],
+    [
+      "Irrigation",
+      "Arrosage",
+      "Match watering to soil moisture.",
+      "Adapter les apports à l’humidité du sol.",
+    ],
+    [
+      "Compost",
+      "Compost",
+      "Return composted plant residues to the orchard.",
+      "Enrichir le sol du verger avec les résidus végétaux compostés.",
+    ],
+  ],
+};
+function Scene({ selected, choose, motion, fr, progress }) {
+  const controls = useRef(),
+    focused = useRef(false);
+  useFrame(({ camera }, dt) => {
+    if (!controls.current) return;
+    const mobile = camera.aspect < 0.86;
+    const fov =
+      mobile && !selected
+        ? Math.min(79, (2 * Math.atan(0.269 / camera.aspect) * 180) / Math.PI)
+        : 44;
+    if (camera.fov !== fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    if (!selected) {
+      if (focused.current || camera.userData.mobile !== mobile) {
+        const k = focused.current && motion ? 1 - Math.exp(-dt * 5) : 1;
+        const target = mobile ? { x: 0, y: 33, z: 24 } : { x: 4, y: 21, z: 26 };
+        controls.current.target.lerp({ x: 0, y: 0, z: 0 }, k);
+        camera.position.lerp(target, k);
+        controls.current.update();
+        if (Math.abs(camera.position.y - target.y) < 0.05)
+          focused.current = false;
+        camera.userData.mobile = mobile;
+      }
+      return;
+    }
+    focused.current = true;
+    if (!motion) progress = 0;
+    const p = selected[5],
+      [start, sweep, height, dist] = [
+        [0.35, 1.55, 9, 12],
+        [2.5, -1.45, 7, 10],
+        [0.8, 1.1, 6, 9],
+        [2.15, -1.5, 7, 11],
+        [0.15, 2.4, 11, 10],
+      ][zones.indexOf(selected)],
+      u = progress * progress * (3 - 2 * progress),
+      a = start + u * sweep,
+      r = dist + (6 - dist) * u;
+    const k = motion ? 1 - Math.exp(-dt * 3) : 1;
+    camera.position.lerp(
+      {
+        x: p[0] + Math.cos(a) * r,
+        y: height + (3.4 - height) * u,
+        z: p[2] + Math.sin(a) * r,
+      },
+      k,
+    );
+    controls.current.target.lerp({ x: p[0], y: 0.8, z: p[2] }, k);
+    controls.current.update();
+  });
+  return (
+    <>
+      <color attach="background" args={["#e7c9a0"]} />
+      <fog attach="fog" args={["#e7c9a0", 31, 61]} />
+      <Sky sunPosition={[-20, 8, -12]} turbidity={7} rayleigh={2} />
+      <ambientLight intensity={0.65} />
+      <hemisphereLight args={["#fff1d6", "#40543b", 1.1]} />
+      <directionalLight
+        position={[-16, 17, 7]}
+        color="#ffd6a0"
+        intensity={3.25}
+        castShadow
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-18}
+        shadow-normalBias={0.035}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
+      <Landscape motion={motion} />
+      {zones.map((z) => (
+        <group
+          key={z[0]}
+          position={z[5]}
+          onClick={(e) => {
+            e.stopPropagation();
+            choose(z);
+          }}
+        >
+          {!selected && (
+            <Html position={[0, 2.7, 0]} zIndexRange={[4, 1]} center>
+              <button
+                className="hotspot"
+                aria-label={z[fr ? 2 : 1]}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  choose(z);
+                }}
+              >
+                <b>0{zones.indexOf(z) + 1}</b>
+                <span>{z[fr ? 2 : 1]}</span>
+              </button>
+            </Html>
+          )}
+          <Estate zone={z[0]} motion={motion} />
+        </group>
+      ))}
+      <OrbitControls
+        ref={controls}
+        enabled={!selected}
+        enableDamping
+        minDistance={selected ? 3 : 8}
+        maxDistance={45}
+        maxPolarAngle={Math.PI / 2.2}
+      />
+    </>
+  );
+}
+function Atlas({ fr, selected, select, motion, progress }) {
+  const index = zones.indexOf(selected),
+    [cx, cy] = [
+      [27, 21],
+      [74, 20],
+      [28, 69],
+      [75, 69],
+      [50, 47],
+    ][index] || [50, 50],
+    zoom = selected ? 1.56 + (motion ? progress * 0.35 : 0) : 1;
+  const pan = (v) => Math.max(100 - 100 * zoom, Math.min(0, 50 - v * zoom));
+  const transition = motion
+    ? "transform 1.15s cubic-bezier(.22,.7,.22,1)"
+    : "none";
+  return (
+    <div style={{ position: "absolute", inset: 0, background: "#c5cf9f" }}>
+      <style>
+        {
+          ".pin:hover,.pin:focus-visible{outline:3px solid #fff4bf;outline-offset:3px}.world .note{font-size:11px;background:#102b22ed;color:#fff4db;border-radius:6px;max-width:62%}.world .switch{position:absolute;bottom:12px;right:12px;z-index:6;background:#102b22;color:#ffe9b8;padding:8px 14px;border-radius:20px}.world .switch:hover{background:#35604b}"
+        }
+      </style>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          transformOrigin: "0 0",
+          transition,
+          transform:
+            "translate(" + pan(cx) + "%," + pan(cy) + "%) scale(" + zoom + ")",
+        }}
+      >
+        <svg
+          width="100%"
+          height="100%"
+          viewBox="0 0 800 520"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="sun" x2="1" y2="1">
+              <stop stopColor="#ffe59e" />
+              <stop offset=".48" stopColor="#b5c882" />
+              <stop offset="1" stopColor="#577951" />
+            </linearGradient>
+            <linearGradient id="stream">
+              <stop stopColor="#316a70" />
+              <stop offset=".6" stopColor="#70b5b4" />
+              <stop offset="1" stopColor="#398687" />
+            </linearGradient>
+            <radialGradient id="crown" cx=".28" cy=".2" r=".8">
+              <stop stopColor="#a1b95e" />
+              <stop offset=".54" stopColor="#608749" />
+              <stop offset="1" stopColor="#275439" />
+            </radialGradient>
+            <pattern
+              id="soil"
+              width="31"
+              height="27"
+              patternUnits="userSpaceOnUse"
+            >
+              <path
+                d="M2 5l2 3 2-4M19 16l2 3 3-4"
+                stroke="#344c28"
+                opacity=".2"
+                fill="none"
+              />
+            </pattern>
+            <pattern
+              id="crop"
+              width="13"
+              height="13"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(32)"
+            >
+              <path d="M0 0V13" stroke="#799567" strokeWidth="5" />
+            </pattern>
+            <g id="tree">
+              <ellipse
+                cx="6"
+                cy="5"
+                rx="13"
+                ry="9"
+                fill="#263e30"
+                opacity=".23"
+              />
+              <circle r="11" fill="url(#crown)" />
+              <circle cx="-3" cy="-3" r="8" fill="url(#crown)" />
+            </g>
+            <g id="house">
+              <path d="M-39 15h78l12 12h-76Z" fill="#334730" opacity=".3" />
+              <rect x="-39" y="-19" width="78" height="38" fill="#ae5d40" />
+              <path d="M-39 0v-19h78V0Z" fill="#ebaa75" />
+              <path d="M-39 0h78" stroke="#fff1ce" strokeWidth="2" />
+            </g>
+          </defs>
+          <rect width="800" height="520" fill="url(#sun)" />
+          <path
+            opacity=".83"
+            fill="#90aa71"
+            d="M0 0H415L380 240L0 295ZM435 283L800 234V520H470Z"
+          />
+          <path
+            fill="url(#crop)"
+            d="M435 0H800V205L455 242ZM0 322L350 286L386 520H0Z"
+          />
+          <rect width="800" height="520" fill="url(#soil)" />
+          {Array.from({ length: 36 }, (_, i) => (
+            <use
+              key={i}
+              href="#tree"
+              x={125 + (i % 12) * 20}
+              y={12 + Math.floor(i / 12) * 19}
+            />
+          ))}
+          {Array.from({ length: 28 }, (_, i) => (
+            <use
+              key={i}
+              href="#tree"
+              x={440 + (i % 14) * 20}
+              y={287 + Math.floor(i / 14) * 19}
+            />
+          ))}
+          <path
+            fill="none"
+            stroke="#f4e3ba"
+            strokeWidth="16"
+            d="M385 0Q382 236 400 260L448 520M0 290L800 221M215 100L400 260L595 96M205 365L400 260L601 370"
+          />
+          <path
+            d="M60 -20C-35 132 180 165 73 313S81 450 54 550"
+            fill="none"
+            stroke="url(#stream)"
+            strokeWidth="53"
+          />
+          <path
+            d="M60 -20C-35 132 180 165 73 313S81 450 54 550"
+            fill="none"
+            stroke="#dcfff4"
+            opacity=".56"
+            strokeDasharray="9 38 24 56"
+            strokeWidth="2"
+          >
+            {motion && (
+              <animate
+                attributeName="stroke-dashoffset"
+                from="127"
+                to="0"
+                dur="8s"
+                repeatCount="indefinite"
+              />
+            )}
+          </path>
+          <g transform="translate(103 282) rotate(15)">
+            {Array.from({ length: 12 }, (_, i) => (
+              <rect
+                key={i}
+                x={i * 6 - 36}
+                y="-11"
+                width="5.6"
+                height="22"
+                fill="#a16e42"
+              />
+            ))}
+            <path d="M-36 -10h72M-36 10h72" stroke="#684631" strokeWidth="3" />
+          </g>
+          {[136, 324].map((x, i) => (
+            <g transform={"translate(" + x + " " + (95 + i * 19) + ")"} key={x}>
+              <path
+                d="M0 0l26 22"
+                stroke="#384c32"
+                opacity=".35"
+                strokeWidth="6"
+              />
+              <path d="M0 0v-28" stroke="#fcf5dd" strokeWidth="5" />
+              <g transform="translate(0 -28)">
+                <g>
+                  {motion && (
+                    <animateTransform
+                      attributeName="transform"
+                      type="rotate"
+                      from="0"
+                      to="360"
+                      dur={i ? "14s" : "11s"}
+                      repeatCount="indefinite"
+                    />
+                  )}
+                  {[0, 120, 240].map((a) => (
+                    <path
+                      key={a}
+                      transform={"rotate(" + a + ")"}
+                      d="M0 0L-3 -11L0 -29L2 -10Z"
+                      fill="#fffbed"
+                    />
+                  ))}
+                  <circle r="3" fill="#b87145" />
+                </g>
+              </g>
+            </g>
+          ))}
+          {Array.from({ length: 39 }, (_, i) => (
+            <use
+              key={i}
+              href="#tree"
+              x={i < 16 ? 729 + 32 * Math.sin(i) : 126 + (i - 16) * 25}
+              y={i < 16 ? 20 + i * 32 : 485 + 12 * Math.cos(i)}
+            />
+          ))}
+          {[160, 204, 248].map((x) => (
+            <g key={x} transform={"translate(" + x + " 89) rotate(-12)"}>
+              <rect width="37" height="48" fill="#294965" />
+              <path d="M18 0v48M0 16h37M0 32h37" stroke="#99c3cb" />
+            </g>
+          ))}
+          {[520, 575, 630].map((x) => (
+            <g key={x}>
+              <rect
+                x={x}
+                y="61"
+                width="44"
+                height="81"
+                rx="9"
+                fill="#e1efe0"
+                stroke="#739d88"
+                strokeWidth="3"
+              />
+              <path
+                d={"M" + (x + 22) + " 61v81"}
+                stroke="#a2c6af"
+                strokeWidth="8"
+              />
+            </g>
+          ))}
+          <use href="#house" x="206" y="350" />
+          <use href="#house" x="266" y="375" />
+          <use href="#house" x="560" y="350" />
+          {[632, 675].map((x) => (
+            <circle
+              key={x}
+              cx={x}
+              cy="366"
+              r="19"
+              fill="#fff1d2"
+              stroke="#c9986c"
+              strokeWidth="4"
+            />
+          ))}
+          {[382, 418].map((x) => (
+            <circle
+              key={x}
+              cx={x}
+              cy="243"
+              r="16"
+              fill="#639ca3"
+              stroke="#f4e3ba"
+              strokeWidth="4"
+            />
+          ))}
+          {[632, 675].map((x) => (
+            <g key={x} transform={"translate(" + x + " 366)"}>
+              {Array.from({ length: 8 }, (_, i) => (
+                <path
+                  key={i}
+                  transform={"rotate(" + i * 45 + ")"}
+                  d="M0 0L0 -18L12 -13Z"
+                  fill="#dbb27e"
+                  opacity=".45"
+                />
+              ))}
+              <circle r="5" fill="#997451" />
+            </g>
+          ))}
+          {[206, 266, 560].map((x, i) => (
+            <g
+              key={x}
+              transform={"translate(" + x + " " + [350, 375, 350][i] + ")"}
+            >
+              <rect x="-39" y="18" width="78" height="12" fill="#f3d9ae" />
+              {[-28, -14, 14, 28].map((a) => (
+                <rect
+                  key={a}
+                  x={a - 3}
+                  y="20"
+                  width="6"
+                  height="7"
+                  fill="#315754"
+                />
+              ))}
+              <rect x="-4" y="19" width="8" height="11" fill="#6c452e" />
+            </g>
+          ))}
+        </svg>
+      </div>
+      {zones.map(
+        (z, i) =>
+          (!selected || selected === z) && (
+            <button
+              className="pin"
+              key={z[0]}
+              onClick={() => select(z)}
+              aria-pressed={selected === z}
+              style={{
+                position: "absolute",
+                left: (selected ? 50 : [28, 74, 28, 74, 50][i]) + "%",
+                top: (selected ? 75 : [34, 34, 81, 81, 56][i]) + "%",
+                transform: "translate(-50%,-50%)",
+                width: "max-content",
+                maxWidth: "44%",
+                fontSize: "clamp(12px,1vw,15px)",
+                padding: "9px 12px",
+                background: selected === z ? "#ffe0a2" : "#142d23",
+                color: selected === z ? "#142d23" : "#fff8df",
+                borderRadius: 22,
+                boxShadow: "0 3px 9px #142d2333",
+              }}
+            >
+              {z[fr ? 2 : 1]}
+            </button>
+          ),
+      )}
+    </div>
+  );
+}
+class Boundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+function App() {
+  const [map, setMap] = useState(false);
+  const [gpu] = useState(() => {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      if (!gl) return false;
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      const software =
+        info &&
+        /swiftshader|llvmpipe/i.test(
+          gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+        );
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return software ? "software" : "hardware";
+    } catch {
+      return false;
+    }
+  });
+  const [fr, setFr] = useState(false),
+    [selected, choose] = useState(null),
+    [motion, setMotion] = useState(
+      () =>
+        gpu !== "software" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+    [tour, setTour] = useState(false);
+  useEffect(() => {
+    document.documentElement.lang = fr ? "fr" : "en";
+  }, [fr]);
+  const [progress, setProgress] = useState(0);
+  const story = useRef();
+  useEffect(() => {
+    const update = () => {
+      if (!story.current) return;
+      const b = story.current.getBoundingClientRect();
+      setProgress(
+        Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - innerHeight))),
+      );
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => window.removeEventListener("scroll", update);
+  }, [selected]);
+  const select = (z) => {
+    choose(z);
+    setProgress(0);
+    requestAnimationFrame(() =>
+      story.current?.scrollIntoView({ behavior: motion ? "smooth" : "auto" }),
+    );
+  };
+  const t = (en, f) => (fr ? f : en);
+  return (
+    <>
+      <header hidden={!!selected}>
+        <a href="/" className="brand">
+          <svg
+            width="40"
+            height="40"
+            viewBox="0 0 40 40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <circle cx="20" cy="20" r="18" />
+            <path d="M3 17Q21 17 30 34M3 22Q18 22 25 37M5 28Q14 28 18 38M17 20Q25 16 37 16M23 25Q30 21 38 21M27 29Q31 26 37 26" />
+            <circle cx="20" cy="11" r="4" fill="currentColor" />
+          </svg>
+          Faverton
+        </a>
+        <small>GREEN FARMHOUSE</small>
+        <button
+          onClick={() => {
+            setTour(true);
+            select(zones[0]);
+          }}
+        >
+          ▷ &nbsp;{t("Guided tour", "Visite guidée")}
+        </button>
+        <button onClick={() => setFr(!fr)}>
+          {fr ? "English" : "Français"}
+        </button>
+      </header>
+      <main>
+        <section className="intro" hidden={!!selected || map || !gpu}>
+          <p className="eyebrow">
+            {t("Normandy, France", "Normandie, France")}
+          </p>
+          <h1>
+            {t(
+              <>
+                A living <em>ecosystem.</em>
+              </>,
+              <>
+                Un écosystème <em>vivant.</em>
+              </>,
+            )}
+          </h1>
+          <p>
+            {t(
+              "Explore a proposed farm where nature, technology and community meet.",
+              "Explorez un projet de ferme où nature, technologie et communauté se rencontrent.",
+            )}
+          </p>
+        </section>
+        <section ref={story} className={selected ? "story active" : "story"}>
+          <div className="explore">
+            <div className="world">
+              {gpu && (
+                <button
+                  className="switch"
+                  style={{
+                    position: "absolute",
+                    bottom: 12,
+                    right: 12,
+                    zIndex: 6,
+                    background: "#14241d",
+                    color: "#ffe5ae",
+                  }}
+                  onClick={() => setMap(!map)}
+                >
+                  {map ? "3D" : t("Map", "Carte")}
+                </button>
+              )}
+              {map || !gpu ? (
+                <Atlas
+                  motion={motion}
+                  progress={progress}
+                  fr={fr}
+                  selected={selected}
+                  select={select}
+                />
+              ) : (
+                <Boundary
+                  fallback={
+                    <Atlas fr={fr} selected={selected} select={select} />
+                  }
+                >
+                  <Canvas
+                    frameloop={motion ? "always" : "demand"}
+                    gl={{ antialias: gpu !== "software" }}
+                    shadows
+                    camera={{ position: [4, 21, 26], fov: 44 }}
+                    dpr={[1, 1.5]}
+                  >
+                    <Scene
+                      selected={selected}
+                      choose={select}
+                      motion={motion}
+                      fr={fr}
+                      progress={progress}
+                    />
+                  </Canvas>
+                </Boundary>
+              )}
+              {selected && (
+                <button
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    left: 12,
+                    zIndex: 5,
+                    background: "#14241d",
+                    color: "white",
+                  }}
+                  onClick={() => {
+                    setTour(false);
+                    select(null);
+                  }}
+                >
+                  ← {t("Overview", "Vue générale")}
+                </button>
+              )}
+              {selected && tour && (
+                <button
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    right: 12,
+                    zIndex: 5,
+                    background: "#14241d",
+                    color: "white",
+                  }}
+                  onClick={() => {
+                    const next = zones[zones.indexOf(selected) + 1];
+                    if (!next) setTour(false);
+                    select(next || null);
+                  }}
+                >
+                  {t("Next", "Suite")} →
+                </button>
+              )}
+              {!selected && (
+                <button
+                  className="areas"
+                  onClick={() =>
+                    document
+                      .querySelector("aside")
+                      .scrollIntoView({ behavior: motion ? "smooth" : "auto" })
+                  }
+                >
+                  ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
+                </button>
+              )}
+              <span className="note">
+                {t(
+                  "Concept model · not a site plan",
+                  "Maquette conceptuelle · non contractuelle",
+                )}
+              </span>
+            </div>
+            <aside>
+              <div className="controls">
+                <button
+                  onClick={() => {
+                    setTour(!tour);
+                    select(tour ? null : zones[0]);
+                  }}
+                >
+                  {tour
+                    ? t("End tour", "Quitter la visite")
+                    : t("Guided tour", "Visite guidée")}
+                </button>
+                <button
+                  onClick={() => setMotion(!motion)}
+                  aria-pressed={!motion}
+                >
+                  {t("Reduce motion", "Réduire les animations")}
+                </button>
+              </div>
+              <h2>
+                {selected
+                  ? selected[fr ? 2 : 1]
+                  : t(
+                      "Choose your destination",
+                      "Choisissez votre destination",
+                    )}
+              </h2>
+              {selected && <p>{selected[fr ? 4 : 3]}</p>}
+              {tour && selected && (
+                <button
+                  onClick={() => {
+                    const i = zones.indexOf(selected);
+                    if (i === zones.length - 1) {
+                      setTour(false);
+                      select(null);
+                    } else select(zones[i + 1]);
+                  }}
+                >
+                  {t("Next stop", "Étape suivante")}
+                </button>
+              )}
+              <nav aria-label={t("Farm areas", "Espaces de la ferme")}>
+                {zones.map((z) => (
+                  <button
+                    key={z[0]}
+                    aria-pressed={selected === z}
+                    onClick={() => select(z)}
+                  >
+                    {z[fr ? 2 : 1]} <span>↗</span>
+                  </button>
+                ))}
+              </nav>
+              <button
+                onClick={() => {
+                  select(null);
+                  setTour(false);
+                }}
+              >
+                {t("Overview", "Vue générale")}
+              </button>
+            </aside>
+          </div>
+          {selected && (
+            <div className="chapters">
+              {chapters[selected[0]].map((c, i) => (
+                <article key={i}>
+                  <small>0{i + 1}</small>
+                  <h2>{c[fr ? 1 : 0]}</h2>
+                  <p>{c[fr ? 3 : 2]}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+        <Services fr={fr} selected={selected} />
+      </main>
+      <footer>
+        Faverton 3 · {t("Concept prototype", "Prototype conceptuel")}
+      </footer>
+    </>
+  );
+}
+createRoot(document.getElementById("root")).render(<App />);
