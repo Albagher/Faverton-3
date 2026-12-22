@@ -1,3 +1,4 @@
+import { Funding, SupportLink } from "./Support.jsx";
 import Network from "./Network.jsx";
 import { networkCamera, initialFocus } from "./network.js";
 import { frameDetail } from "./Closeup.js";
@@ -709,6 +710,7 @@ function App() {
           Faverton
         </a>
         <small>GREEN FARMHOUSE</small>
+        <SupportLink fr={fr} />
         <button
           onClick={() => {
             setTour(true);
@@ -739,6 +741,7 @@ function App() {
               </>,
             )}
           </h1>
+          <SupportLink fr={fr} />
           <p>
             {t(
               "Explore a proposed farm where nature, technology and community meet.",
@@ -1042,6 +1045,7 @@ function App() {
             </aside>
           </div>
         </section>
+        <Funding fr={fr} setFr={setFr} />
         <Services fr={fr} selected={selected} />
       </main>
       <footer>

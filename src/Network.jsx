@@ -1,3 +1,5 @@
+import { corridors } from "./corridors.js";
+import { SupportLink } from "./Support.jsx";
 import React, {
   useEffect,
   useLayoutEffect,
@@ -43,32 +45,32 @@ const notes = {
     "Séparer des eaux pluviales et noires. Valider le traitement et le réemploi.",
   ],
 };
-function Shape({ edge, points, animate }) {
-  const [x, y] = points[edge.source],
-    [u, v] = points[edge.target];
-  const dx = u - x,
-    dy = v - y,
-    len = Math.hypot(dx, dy) || 1;
-  const bend =
-    Math.min(53, len * 0.29) + resources.indexOf(edge.resource) * 1.6;
-  const mx = (x + u) / 2,
-    my = (y + v) / 2;
-  const cx = mx - (dy * bend) / len,
-    cy = my + (dx * bend) / len;
-  const path = "M" + x + " " + y + " Q" + cx + " " + cy + " " + u + " " + v;
+function Shape({ edge, geometry, animate }) {
+  if (!geometry) return null;
+  const { path, len, arrow } = geometry;
+  const indirect = ["knowledge", "visitors", "services"].includes(
+    edge.resource,
+  );
   const color = resourceTypes[edge.resource].color;
   return (
     <g data-edge={edge.id}>
       <path
         d={path}
         fill="none"
+        stroke="#092822"
+        strokeWidth={indirect ? 4 : 6}
+        opacity=".84"
+      />
+      <path
+        d={path}
+        fill="none"
         stroke={color}
-        strokeWidth="2.4"
+        strokeWidth={indirect ? 1.35 : 2.8}
         strokeDasharray={edge.status === "conditional" ? "6 5" : undefined}
       />
       <path
-        d="M-5 -4 L5 0 L-5 4 Z"
-        transform={`translate(${(mx + cx) / 2} ${(my + cy) / 2}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI})`}
+        d={indirect ? "M-6 -5 L6 0 L-6 5 L-2 0 Z" : "M-5 -4 L5 0 L-5 4 Z"}
+        transform={arrow}
         fill={color}
         stroke="#132b25"
         strokeWidth=".7"
@@ -112,6 +114,10 @@ const Diagram = React.memo(function Diagram({
       }),
     );
   }, [w, h]);
+  const paths = useMemo(
+    () => corridors(points, routes, w, h),
+    [points, routes, w, h],
+  );
   const linked = new Set(routes.flatMap((e) => [e.source, e.target]));
 
   const pins = facilities.filter(
@@ -147,7 +153,12 @@ const Diagram = React.memo(function Diagram({
         )}
         <g opacity={focus ? 1 : 0.82}>
           {routes.map((e) => (
-            <Shape key={e.id} points={points} edge={e} animate={animate} />
+            <Shape
+              key={e.id}
+              geometry={paths[e.id]}
+              edge={e}
+              animate={animate}
+            />
           ))}
         </g>
       </svg>
@@ -375,6 +386,12 @@ export default function Network({
               <span className="toKey">{t("Outputs", "Sorties")}</span>
             </div>
             <div className="lineKey">
+              <span>
+                {t(
+                  "Thick · physical / thin · knowledge, visits & services",
+                  "Épais · physique / fin · savoir, visites et services",
+                )}
+              </span>
               <span>━━ {t("Planned", "Prévu")}</span>
               <span>┄┄ {t("Conditional", "Sous conditions")}</span>
             </div>
@@ -391,6 +408,7 @@ export default function Network({
                 {statusText[node.status][lang]} · {node.label[lang]}
               </small>
               <h3>{placeName}</h3>
+              <SupportLink fr={fr} id={id} />
               {facility && <p>{facility.text[lang]}</p>}
               {notes[id] && <p>{notes[id][Number(fr)]}</p>}
               {facility && (
