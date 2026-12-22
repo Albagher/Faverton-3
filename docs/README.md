@@ -1,5 +1,7 @@
 # Faverton 3 — Documentation
 
+[Project wiki · Wiki du projet](wiki/README.md)
+
 ## English
 Faverton 3 is the planned digital platform for the Green Farmhouse project. This directory is the version-controlled documentation hub. The proposed farm combines renewable energy, sustainable agriculture, circular resource management, education, tourism and cultural activities. Facilities and financial assumptions require validation before being presented as operational facts.
 
