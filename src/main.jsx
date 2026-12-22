@@ -1,3 +1,5 @@
+import Network from "./Network.jsx";
+import { networkCamera, initialFocus } from "./network.js";
 import { frameDetail } from "./Closeup.js";
 import { Vector3 } from "three";
 import ModulePins from "./ModulePins";
@@ -55,6 +57,7 @@ const zones = [
   ],
 ];
 function Scene({
+  network,
   active,
   animateDetail,
   walk,
@@ -69,8 +72,46 @@ function Scene({
     controls = useRef(),
     focused = useRef(false);
   const move = useRef(null);
+  const lens = useRef(null);
+  const saved = useRef(null);
   useFrame((state, dt) => {
-    const { camera } = state;
+    const { camera, size } = state;
+    if (network && controls.current) {
+      if (!saved.current)
+        saved.current = {
+          eye: camera.position.clone(),
+          target: controls.current.target.clone(),
+          fov: camera.fov,
+        };
+      const detail = network.detail ? network.id : null;
+      const aspect = size.width / size.height;
+      if (lens.current?.aspect !== aspect || lens.current?.detail !== detail) {
+        const shot = networkCamera(aspect, detail);
+        lens.current = { aspect, detail };
+        move.current = null;
+        camera.clearViewOffset();
+        camera.fov = shot.fov;
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        camera.position.copy(shot.position);
+        controls.current.target.copy(
+          shot
+            .getWorldDirection(new Vector3())
+            .multiplyScalar(5)
+            .add(shot.position),
+        );
+        controls.current.update();
+      }
+      return;
+    }
+    if (saved.current && controls.current) {
+      camera.position.copy(saved.current.eye);
+      controls.current.target.copy(saved.current.target);
+      camera.fov = saved.current.fov;
+      camera.updateProjectionMatrix();
+      controls.current.update();
+      saved.current = lens.current = null;
+    }
     if (
       move.current &&
       (!selected || walk >= 0 || move.current.zone !== selected[0])
@@ -211,17 +252,17 @@ function Scene({
           position={z[5]}
           onClick={(e) => {
             e.stopPropagation();
-            if (walk < 0 && !selected) choose(z);
+            if (!network && walk < 0 && !selected) choose(z);
           }}
         >
-          {walk < 0 && !selected && (
+          {!network && walk < 0 && !selected && (
             <Html position={[0, 2.7, 0]} zIndexRange={[4, 1]} center>
               <button
                 className="hotspot"
                 aria-label={z[fr ? 2 : 1]}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (walk < 0 && !selected) choose(z);
+                  if (!network && walk < 0 && !selected) choose(z);
                 }}
               >
                 <b>0{zones.indexOf(z) + 1}</b>
@@ -234,9 +275,9 @@ function Scene({
       ))}
       <OrbitControls
         ref={controls}
-        enabled={!selected && walk < 0}
+        enabled={!network && !selected && walk < 0}
         enableDamping
-        minDistance={walk >= 0 || selected ? 0.1 : 8}
+        minDistance={network || walk >= 0 || selected ? 0.1 : 8}
         maxDistance={45}
         maxPolarAngle={walk >= 0 ? Math.PI : Math.PI / 2.2}
       />
@@ -617,6 +658,8 @@ function App() {
     el.addEventListener("webglcontextlost", lost, true);
     return () => el.removeEventListener("webglcontextlost", lost, true);
   }, []);
+  const [network, setNetwork] = useState(null);
+  const launch = useRef(null);
   const [active, setActive] = useState(null);
   const [walk, setWalk] = useState(-1);
   const [fr, setFr] = useState(false),
@@ -649,7 +692,7 @@ function App() {
   const t = (en, f) => (fr ? f : en);
   return (
     <>
-      <header hidden={!!selected || walk >= 0}>
+      <header hidden={!!network || !!selected || walk >= 0}>
         <a href="/" className="brand">
           <svg
             width="40"
@@ -679,7 +722,10 @@ function App() {
         </button>
       </header>
       <main>
-        <section className="intro" hidden={!!selected || walk >= 0 || map}>
+        <section
+          className="intro"
+          hidden={!!network || !!selected || walk >= 0 || map}
+        >
           <p className="eyebrow">
             {t("Normandy, France", "Normandie, France")}
           </p>
@@ -702,8 +748,23 @@ function App() {
         </section>
         <section ref={story} className={selected ? "story active" : "story"}>
           <div className="explore">
-            <div className="world" ref={world}>
-              {walk < 0 && (
+            <div className={network ? "world networking" : "world"} ref={world}>
+              {walk < 0 && !network && (
+                <button
+                  ref={launch}
+                  className={"openNet" + (selected ? " inArea" : "")}
+                  onClick={() => {
+                    setNetwork({
+                      id: initialFocus(selected?.[0], active),
+                      detail: false,
+                    });
+                    world.current.scrollIntoView({ block: "start" });
+                  }}
+                >
+                  ⇄ {t("Resource flows", "Flux de ressources")}
+                </button>
+              )}
+              {!network && walk < 0 && (
                 <button
                   className="switch"
                   style={{
@@ -726,164 +787,199 @@ function App() {
                     : t("Map", "Carte")}
                 </button>
               )}
-              {map ? (
-                <Atlas
-                  motion={motion}
-                  progress={progress}
-                  fr={fr}
-                  selected={selected}
-                  select={select}
-                />
-              ) : failure ? (
-                <StillTour
+              <div className="farmViewport">
+                {map && !network ? (
+                  <Atlas
+                    motion={motion}
+                    progress={progress}
+                    fr={fr}
+                    selected={selected}
+                    select={select}
+                  />
+                ) : failure ? (
+                  !network && (
+                    <StillTour
+                      zones={zones}
+                      selected={selected}
+                      walk={walk}
+                      fr={fr}
+                      select={select}
+                      reason={failure}
+                      retry={retry}
+                      attempt={attempt}
+                    />
+                  )
+                ) : (
+                  <Boundary key={attempt} onFailure={fail}>
+                    {!ready && (
+                      <div className="sceneLoading" role="status">
+                        {t("Loading 3D…", "Chargement 3D…")}
+                      </div>
+                    )}
+                    <Canvas
+                      frameloop={motion && !network ? "always" : "demand"}
+                      gl={(canvas) => createFarmRenderer(canvas, lite)}
+                      onCreated={({ gl }) => {
+                        setCompact(gl.farmCompact);
+                        setSoftware(gl.farmSoftware);
+                        setReady(true);
+                      }}
+                      shadows={!lite}
+                      camera={{ position: [4, 21, 26], fov: 44 }}
+                      dpr={
+                        lite
+                          ? Math.min(
+                              1,
+                              1440 / Math.max(innerWidth, innerHeight),
+                            )
+                          : compact
+                            ? 1
+                            : [1, 1.5]
+                      }
+                    >
+                      <Scene
+                        network={network}
+                        active={active}
+                        animateDetail={
+                          motionOverride ??
+                          !matchMedia("(prefers-reduced-motion: reduce)")
+                            .matches
+                        }
+                        software={compact}
+                        walk={walk}
+                        selected={selected}
+                        choose={select}
+                        motion={motion && !network}
+                        fr={fr}
+                        progress={progress}
+                      />
+                    </Canvas>
+                  </Boundary>
+                )}
+              </div>
+              {network ? (
+                <Network
+                  network={network}
+                  setNetwork={setNetwork}
                   zones={zones}
-                  selected={selected}
-                  walk={walk}
+                  flat={!!failure}
                   fr={fr}
-                  select={select}
-                  reason={failure}
-                  retry={retry}
-                  attempt={attempt}
+                  setFr={setFr}
+                  reduce={
+                    motionOverride === false ||
+                    matchMedia("(prefers-reduced-motion: reduce)").matches
+                  }
+                  close={() => {
+                    setNetwork(null);
+                    requestAnimationFrame(() =>
+                      launch.current?.focus({ preventScroll: true }),
+                    );
+                  }}
                 />
               ) : (
-                <Boundary key={attempt} onFailure={fail}>
-                  {!ready && (
-                    <div className="sceneLoading" role="status">
-                      {t("Loading 3D…", "Chargement 3D…")}
-                    </div>
-                  )}
-                  <Canvas
-                    frameloop={motion ? "always" : "demand"}
-                    gl={(canvas) => createFarmRenderer(canvas, lite)}
-                    onCreated={({ gl }) => {
-                      setCompact(gl.farmCompact);
-                      setSoftware(gl.farmSoftware);
-                      setReady(true);
-                    }}
-                    shadows={!lite}
-                    camera={{ position: [4, 21, 26], fov: 44 }}
-                    dpr={
-                      lite
-                        ? Math.min(1, 1440 / Math.max(innerWidth, innerHeight))
-                        : compact
-                          ? 1
-                          : [1, 1.5]
-                    }
-                  >
-                    <Scene
-                      active={active}
-                      animateDetail={
-                        motionOverride ??
-                        !matchMedia("(prefers-reduced-motion: reduce)").matches
-                      }
-                      software={compact}
-                      walk={walk}
-                      selected={selected}
-                      choose={select}
-                      motion={motion}
-                      fr={fr}
-                      progress={progress}
-                    />
-                  </Canvas>
-                </Boundary>
-              )}
-              {selected && (
-                <button
-                  style={{
-                    position: "absolute",
-                    top: 12,
-                    left: 12,
-                    zIndex: 5,
-                    background: "#14241d",
-                    color: "white",
-                  }}
-                  onClick={() => {
-                    setTour(false);
-                    select(null);
-                  }}
-                >
-                  ← {t("Overview", "Vue générale")}
-                </button>
-              )}
-              {selected && tour && (
-                <button
-                  style={{
-                    position: "absolute",
-                    top: 12,
-                    right: 12,
-                    zIndex: 5,
-                    background: "#14241d",
-                    color: "white",
-                  }}
-                  onClick={() => {
-                    const next = zones[zones.indexOf(selected) + 1];
-                    if (!next) setTour(false);
-                    select(next || null);
-                  }}
-                >
-                  {t("Next", "Suite")} →
-                </button>
-              )}
-              {!map && !selected && (
                 <>
-                  {walk >= 0 && (
-                    <button className="walkBack" onClick={() => setWalk(-1)}>
+                  {selected && (
+                    <button
+                      style={{
+                        position: "absolute",
+                        top: 12,
+                        left: 12,
+                        zIndex: 5,
+                        background: "#14241d",
+                        color: "white",
+                      }}
+                      onClick={() => {
+                        setTour(false);
+                        select(null);
+                      }}
+                    >
                       ← {t("Overview", "Vue générale")}
                     </button>
                   )}
-                  <button
-                    className="walk"
-                    onClick={() => setWalk(walk === 2 ? -1 : walk + 1)}
-                  >
+                  {selected && tour && (
+                    <button
+                      style={{
+                        position: "absolute",
+                        top: 12,
+                        right: 12,
+                        zIndex: 5,
+                        background: "#14241d",
+                        color: "white",
+                      }}
+                      onClick={() => {
+                        const next = zones[zones.indexOf(selected) + 1];
+                        if (!next) setTour(false);
+                        select(next || null);
+                      }}
+                    >
+                      {t("Next", "Suite")} →
+                    </button>
+                  )}
+                  {!map && !selected && (
+                    <>
+                      {walk >= 0 && (
+                        <button
+                          className="walkBack"
+                          onClick={() => setWalk(-1)}
+                        >
+                          ← {t("Overview", "Vue générale")}
+                        </button>
+                      )}
+                      <button
+                        className="walk"
+                        onClick={() => setWalk(walk === 2 ? -1 : walk + 1)}
+                      >
+                        {t(
+                          [
+                            "Walk the farm",
+                            "Walk to the pavilion",
+                            "Step inside",
+                            "Return to the farm",
+                          ][walk + 1],
+                          [
+                            "Visiter à pied",
+                            "Aller au pavillon",
+                            "Entrer",
+                            "Retour à la ferme",
+                          ][walk + 1],
+                        )}{" "}
+                        <span>→</span>
+                      </button>
+                    </>
+                  )}
+                  {!selected && walk < 0 && (
+                    <button
+                      className="areas"
+                      onClick={() =>
+                        document.querySelector("aside").scrollIntoView({
+                          behavior: motion ? "smooth" : "auto",
+                        })
+                      }
+                    >
+                      ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
+                    </button>
+                  )}
+                  {selected && (
+                    <ModulePins
+                      active={active}
+                      setActive={setActive}
+                      key={selected[0]}
+                      zone={selected[0]}
+                      label={selected[fr ? 2 : 1]}
+                      fr={fr}
+                      view={map ? "map" : failure ? "still" : "farm"}
+                    />
+                  )}
+                  <span className="note" hidden={walk >= 0}>
                     {t(
-                      [
-                        "Walk the farm",
-                        "Walk to the pavilion",
-                        "Step inside",
-                        "Return to the farm",
-                      ][walk + 1],
-                      [
-                        "Visiter à pied",
-                        "Aller au pavillon",
-                        "Entrer",
-                        "Retour à la ferme",
-                      ][walk + 1],
-                    )}{" "}
-                    <span>→</span>
-                  </button>
+                      "Concept model · not a site plan",
+                      "Maquette conceptuelle · non contractuelle",
+                    )}
+                  </span>
                 </>
               )}
-              {!selected && walk < 0 && (
-                <button
-                  className="areas"
-                  onClick={() =>
-                    document
-                      .querySelector("aside")
-                      .scrollIntoView({ behavior: motion ? "smooth" : "auto" })
-                  }
-                >
-                  ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
-                </button>
-              )}
-              {selected && (
-                <ModulePins
-                  active={active}
-                  setActive={setActive}
-                  key={selected[0]}
-                  zone={selected[0]}
-                  label={selected[fr ? 2 : 1]}
-                  fr={fr}
-                  view={map ? "map" : failure ? "still" : "farm"}
-                />
-              )}
-              <span className="note" hidden={walk >= 0}>
-                {t(
-                  "Concept model · not a site plan",
-                  "Maquette conceptuelle · non contractuelle",
-                )}
-              </span>
             </div>
-            <aside>
+            <aside hidden={!!network}>
               <div className="controls">
                 <button
                   onClick={() => {

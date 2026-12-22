@@ -15,7 +15,7 @@ A visitor could stay in a yurt, attend an artist’s workshop and eat herbs grow
 
 The [17 views](Modules.md) tell stories. The [resource graph](../../RESOURCE_FLOWS.json) describes dependencies. For example, the accommodation view covers both tiny houses and yurts. Each has its own wastewater links. A visitor count attached to accommodation cannot simply be assigned to both.
 
-The graph contains 38 planned, seven conditional and three conceptual nodes. Aquaponics, saffron and microalgae are conceptual. Microalgae has no recorded connections. All 48 scene anchors are empty. The [view register](Modules.md) suggests correspondences for review. Keep graph IDs stable when translating labels or changing marker order.
+The graph contains 38 planned, seven conditional and three conceptual nodes. Aquaponics, saffron and microalgae are conceptual. Microalgae has no recorded connections. [Resource flows](Resource-Explorer.md) places all 48 nodes in the scene. The [view register](Modules.md) suggests correspondences for review. Keep graph IDs stable when translating labels or changing marker order.
 
 ## Resource flows
 
@@ -51,8 +51,8 @@ Build a [scenario](../en/BUSINESS_MODEL.md) from units sold. Track harvest by pr
 
 | Stage | Evidence needed to proceed |
 |---|---|
-| 1 · Map the scene | Review every suggested match, record a scene anchor or an explicit reason for leaving the node unmapped, and retest navigation. |
-| 2 · Explore flows | Connect the graph to the scene. Verify independent filters, directional particles, dashed conditional links, inputs and outputs, accessible legend, reduced motion and a non-WebGL list. |
+| 1 · Map the scene | Review the 48 illustrative positions with the site team. |
+| 2 · Explore flows | Check the implemented filters and route lists on target phones and assistive technologies. |
 | 3 · Plan services | Add missing services and a festival calendar with country, menu, artists, dates and booking state. Leave availability unconfirmed until supplied. |
 | 4 · Validate the farm | Document energy balance, grid and charging conditions, generator compatibility, water tests, sanitation and digestate review. |
 | 5 · Decide on release | Compare seasonal demand with staff, food, energy and capital costs. Document permits, test mobile and desktop, and obtain approval before production. |

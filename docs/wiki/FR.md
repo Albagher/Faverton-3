@@ -15,7 +15,7 @@ Une personne pourrait dormir en yourte, participer à un atelier artistique et d
 
 Les [17 vues](Modules.md) présentent les activités. Le [graphe de ressources](../../RESOURCE_FLOWS.json) décrit leurs dépendances. Par exemple, la fiche hébergement regroupe les mini-maisons et les yourtes. Chacune a ses propres rejets d’eaux usées. Attribuer tous les visiteurs aux deux types de logement doublerait les effectifs.
 
-Le graphe compte 38 nœuds prévus, sept sous conditions et trois à l’étude. Ces derniers correspondent à l’aquaponie, au safran et aux microalgues. Les microalgues n’ont aucune liaison renseignée. Les 48 ancrages de scène sont vides. Le [répertoire](Modules.md) propose des correspondances à vérifier. Conserver les identifiants du graphe lors des traductions et des changements de numérotation.
+Le graphe compte 38 nœuds prévus, sept sous conditions et trois à l’étude. Ces derniers correspondent à l’aquaponie, au safran et aux microalgues. Les microalgues n’ont aucune liaison renseignée. [Flux de ressources](Resource-Explorer.md#français) situe les 48 nœuds dans la scène. Le [répertoire](Modules.md) propose des correspondances à vérifier. Conserver les identifiants du graphe lors des traductions et des changements de numérotation.
 
 ## Flux de ressources
 
@@ -51,8 +51,8 @@ Construire un [scénario](../fr/BUSINESS_MODEL.md) à partir des volumes vendus.
 
 | Étape | Éléments à vérifier avant de poursuivre |
 |---|---|
-| 1 · Repérer les installations | Examiner chaque correspondance, renseigner un ancrage ou justifier son absence, puis tester la navigation. |
-| 2 · Explorer les flux | Relier la scène au graphe. Tester les filtres indépendants, les particules directionnelles, les pointillés conditionnels, les entrées et sorties, la légende accessible, les animations réduites et la liste sans WebGL. |
+| 1 · Repérer les installations | Faire vérifier les 48 positions indicatives par l’équipe du site. |
+| 2 · Explorer les flux | Vérifier les filtres et les listes de flux sur les téléphones et avec les aides techniques visées. |
 | 3 · Préparer les services | Ajouter les services manquants et un calendrier avec pays, menu, artistes, dates et état des réservations. Indiquer les disponibilités uniquement après confirmation. |
 | 4 · Valider la faisabilité | Documenter le bilan énergétique, le raccordement, la recharge, le générateur, les analyses d’eau, l’assainissement et le digestat. |
 | 5 · Décider de la publication | Confronter la demande saisonnière aux besoins de personnel, aux coûts alimentaires et énergétiques et aux investissements. Recenser les autorisations, tester sur mobile et ordinateur et obtenir l’accord de mise en production. |

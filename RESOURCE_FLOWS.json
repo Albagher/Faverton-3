@@ -83,7 +83,7 @@
       },
       "category": "energy",
       "status": "planned",
-      "anchor": null
+      "anchor": [-7, 1, -4]
     },
     {
       "id": "wind",
@@ -93,7 +93,7 @@
       },
       "category": "energy",
       "status": "planned",
-      "anchor": null
+      "anchor": [-9, 4.7, -8]
     },
     {
       "id": "hydro",
@@ -103,7 +103,7 @@
       },
       "category": "energy",
       "status": "planned",
-      "anchor": null
+      "anchor": [-13.5993, 0.25, -5]
     },
     {
       "id": "energy_hub",
@@ -113,7 +113,7 @@
       },
       "category": "energy",
       "status": "planned",
-      "anchor": null
+      "anchor": [-5, 1.35, -0.65]
     },
     {
       "id": "battery",
@@ -123,7 +123,7 @@
       },
       "category": "energy",
       "status": "conditional",
-      "anchor": null
+      "anchor": [-4.1, 0.85, -0.65]
     },
     {
       "id": "grid",
@@ -133,7 +133,7 @@
       },
       "category": "energy",
       "status": "conditional",
-      "anchor": null
+      "anchor": [-16, 2, -10]
     },
     {
       "id": "ev",
@@ -143,7 +143,7 @@
       },
       "category": "energy",
       "status": "conditional",
-      "anchor": null
+      "anchor": [10.4, 1, -1.7]
     },
     {
       "id": "generator",
@@ -153,7 +153,7 @@
       },
       "category": "energy",
       "status": "conditional",
-      "anchor": null
+      "anchor": [-1.6, 0.7, -6.8]
     },
     {
       "id": "rain",
@@ -163,7 +163,7 @@
       },
       "category": "water",
       "status": "planned",
-      "anchor": null
+      "anchor": [6, 2.4, -5.7]
     },
     {
       "id": "grey",
@@ -173,7 +173,7 @@
       },
       "category": "water",
       "status": "planned",
-      "anchor": null
+      "anchor": [4.6, 0.4, 3.3]
     },
     {
       "id": "black",
@@ -183,7 +183,7 @@
       },
       "category": "water",
       "status": "planned",
-      "anchor": null
+      "anchor": [7.8, 0.4, 3.3]
     },
     {
       "id": "treatment",
@@ -193,7 +193,7 @@
       },
       "category": "water",
       "status": "planned",
-      "anchor": null
+      "anchor": [-7.4, 1, 0.6]
     },
     {
       "id": "sanitation",
@@ -203,7 +203,7 @@
       },
       "category": "water",
       "status": "conditional",
-      "anchor": null
+      "anchor": [12, 0.8, 4]
     },
     {
       "id": "storage",
@@ -213,7 +213,7 @@
       },
       "category": "water",
       "status": "planned",
-      "anchor": null
+      "anchor": [0, 1.1, 0]
     },
     {
       "id": "freshwater",
@@ -223,7 +223,7 @@
       },
       "category": "water",
       "status": "planned",
-      "anchor": null
+      "anchor": [-16, 0.5, 2]
     },
     {
       "id": "discharge",
@@ -233,7 +233,7 @@
       },
       "category": "water",
       "status": "conditional",
-      "anchor": null
+      "anchor": [15, 0.5, 5]
     },
     {
       "id": "waste",
@@ -243,7 +243,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [-3.7, 0.7, -2.35]
     },
     {
       "id": "homebiogas",
@@ -253,7 +253,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [-2.7, 1.2, -4.8]
     },
     {
       "id": "gas",
@@ -263,7 +263,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [-2, 0.9, -3.37]
     },
     {
       "id": "digestate",
@@ -273,7 +273,7 @@
       },
       "category": "circular",
       "status": "conditional",
-      "anchor": null
+      "anchor": [-1.25, 0.7, -4.4]
     },
     {
       "id": "nutrients",
@@ -283,7 +283,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [2.6, 0.45, 1.6]
     },
     {
       "id": "compost",
@@ -293,7 +293,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [-3.7, 0.8, 0]
     },
     {
       "id": "external_waste",
@@ -303,7 +303,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [-16, 0.6, -1]
     },
     {
       "id": "external_nutrients",
@@ -313,7 +313,7 @@
       },
       "category": "circular",
       "status": "planned",
-      "anchor": null
+      "anchor": [15, 0.5, 1]
     },
     {
       "id": "hydroponics",
@@ -323,7 +323,7 @@
       },
       "category": "agriculture",
       "status": "planned",
-      "anchor": null
+      "anchor": [6, 1, -3]
     },
     {
       "id": "aquaponics",
@@ -333,7 +333,7 @@
       },
       "category": "agriculture",
       "status": "conceptual",
-      "anchor": null
+      "anchor": [8.7, 0.7, -0.96]
     },
     {
       "id": "fish_feed",
@@ -343,7 +343,7 @@
       },
       "category": "agriculture",
       "status": "planned",
-      "anchor": null
+      "anchor": [10, 0.4, -0.4]
     },
     {
       "id": "orchard",
@@ -353,7 +353,7 @@
       },
       "category": "agriculture",
       "status": "planned",
-      "anchor": null
+      "anchor": [12.9, 1.7, -5]
     },
     {
       "id": "saffron",
@@ -363,7 +363,7 @@
       },
       "category": "agriculture",
       "status": "conceptual",
-      "anchor": null
+      "anchor": [2, 1.3, -9.6]
     },
     {
       "id": "microalgae",
@@ -373,7 +373,7 @@
       },
       "category": "agriculture",
       "status": "conceptual",
-      "anchor": null
+      "anchor": [11, 0.85, -10]
     },
     {
       "id": "processing",
@@ -383,7 +383,7 @@
       },
       "category": "agriculture",
       "status": "planned",
-      "anchor": null
+      "anchor": [6.4, 1.5, -9.55]
     },
     {
       "id": "packaging",
@@ -393,7 +393,7 @@
       },
       "category": "agriculture",
       "status": "planned",
-      "anchor": null
+      "anchor": [8.25, 1.3, -9.55]
     },
     {
       "id": "restaurant",
@@ -403,7 +403,7 @@
       },
       "category": "commerce",
       "status": "planned",
-      "anchor": null
+      "anchor": [6, 1.5, 7.74]
     },
     {
       "id": "shop",
@@ -413,7 +413,7 @@
       },
       "category": "commerce",
       "status": "planned",
-      "anchor": null
+      "anchor": [3.98, 0.85, 6.7]
     },
     {
       "id": "market",
@@ -423,7 +423,7 @@
       },
       "category": "commerce",
       "status": "planned",
-      "anchor": null
+      "anchor": [3.6, 1.5, 0]
     },
     {
       "id": "online",
@@ -433,7 +433,7 @@
       },
       "category": "commerce",
       "status": "planned",
-      "anchor": null
+      "anchor": [15, 1, -9]
     },
     {
       "id": "distribution",
@@ -443,7 +443,7 @@
       },
       "category": "commerce",
       "status": "planned",
-      "anchor": null
+      "anchor": [15, 1, -5]
     },
     {
       "id": "tiny",
@@ -453,7 +453,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [10, 1.4, 4]
     },
     {
       "id": "yurts",
@@ -463,7 +463,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [9.1, 1.7, 7]
     },
     {
       "id": "cowork",
@@ -473,7 +473,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [7.9, 0.95, 6.76]
     },
     {
       "id": "seminar",
@@ -483,7 +483,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [-7.45, 1.45, 5]
     },
     {
       "id": "training",
@@ -493,7 +493,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [-5.3, 1.4, 5]
     },
     {
       "id": "artists",
@@ -503,7 +503,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [-9.85, 1.2, 5.25]
     },
     {
       "id": "events",
@@ -513,7 +513,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [-6, 1, 10.95]
     },
     {
       "id": "family",
@@ -523,7 +523,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [8.05, 1.74, 10.7]
     },
     {
       "id": "festival",
@@ -533,7 +533,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [-4.25, 0.6, 11.9]
     },
     {
       "id": "visitors",
@@ -543,7 +543,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [0, 1, 13]
     },
     {
       "id": "farmers",
@@ -553,7 +553,7 @@
       },
       "category": "services",
       "status": "planned",
-      "anchor": null
+      "anchor": [-10, 1, 12]
     }
   ],
   "edges": [
