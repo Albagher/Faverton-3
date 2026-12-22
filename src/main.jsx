@@ -1,4 +1,4 @@
-import Energy from "./Energy";
+import ModulePins from "./ModulePins";
 import { resetFarmAssets } from "./Materials.jsx";
 import { StillTour, createFarmRenderer, NoWebGL } from "./Display.jsx";
 import { Horizon } from "./Horizon.jsx";
@@ -52,88 +52,6 @@ const zones = [
     [0, 0, 0],
   ],
 ];
-const chapters = {
-  farm: [
-    [
-      "The nursery",
-      "La pépinière",
-      "Start mint and thyme from cuttings.",
-      "Bouturer la menthe et le thym.",
-    ],
-    [
-      "Hydroponics",
-      "Hydroponie",
-      "A circulating nutrient solution feeds plant roots.",
-      "Une solution nutritive circule au contact des racines.",
-    ],
-    [
-      "Aquaponics",
-      "Aquaponie",
-      "Bacteria convert fish waste into nutrients for plants.",
-      "Des bactéries transforment les rejets des poissons en nutriments pour les plantes.",
-    ],
-  ],
-  culture: [
-    [
-      "Open studio",
-      "Atelier ouvert",
-      "Meet artists working with farm materials.",
-      "Rencontrez les artistes qui travaillent les matières de la ferme.",
-    ],
-    [
-      "Field workshops",
-      "Ateliers agricoles",
-      "Growers compare water use across growing methods.",
-      "Les agriculteurs comparent la consommation d’eau selon le mode de culture.",
-    ],
-    [
-      "Family days",
-      "En famille",
-      "Follow a seed from the greenhouse to the kitchen.",
-      "Suivez une graine de la serre à la cuisine.",
-    ],
-  ],
-  stay: [
-    [
-      "A night outdoors",
-      "Une nuit au vert",
-      "Choose between a yurt and a tiny house in the proposed retreat.",
-      "Le projet prévoit des nuits en yourte ou en tiny house.",
-    ],
-    [
-      "A quiet desk",
-      "Un bureau au calme",
-      "Work with a view over the growing beds.",
-      "Travaillez face aux cultures.",
-    ],
-    [
-      "At the table",
-      "À table",
-      "Weekend menus would follow the harvest.",
-      "Les récoltes guideraient les menus du week-end.",
-    ],
-  ],
-  cycle: [
-    [
-      "Rainwater",
-      "Eau de pluie",
-      "Collect runoff from greenhouse roofs.",
-      "Recueillir la pluie sur les toits des serres.",
-    ],
-    [
-      "Irrigation",
-      "Arrosage",
-      "Match watering to soil moisture.",
-      "Adapter les apports à l’humidité du sol.",
-    ],
-    [
-      "Compost",
-      "Compost",
-      "Return composted plant residues to the orchard.",
-      "Enrichir le sol du verger avec les résidus végétaux compostés.",
-    ],
-  ],
-};
 function Scene({ walk, selected, choose, motion, fr, progress, software }) {
   const path = useRef(),
     controls = useRef(),
@@ -185,7 +103,7 @@ function Scene({ walk, selected, choose, motion, fr, progress, software }) {
       [start, sweep, height, dist] = [
         [0.35, 1.55, 9, 12],
         [2.5, -1.45, 7, 10],
-        [1.32, -0.38, 4, 5.75],
+        [1.08, -0.38, 10, 10],
         [2.15, -1.5, 7, 11],
         [0.15, 2.4, 11, 10],
       ][zones.indexOf(selected)],
@@ -579,7 +497,7 @@ function Atlas({ fr, selected, select, motion, progress }) {
       </div>
       {zones.map(
         (z, i) =>
-          (!selected || (selected === z && z[0] !== "energy")) && (
+          !selected && (
             <button
               className="pin"
               key={z[0]}
@@ -587,8 +505,8 @@ function Atlas({ fr, selected, select, motion, progress }) {
               aria-pressed={selected === z}
               style={{
                 position: "absolute",
-                left: (selected ? 50 : [28, 74, 28, 74, 50][i]) + "%",
-                top: (selected ? 75 : [34, 34, 81, 81, 56][i]) + "%",
+                left: [28, 74, 28, 74, 50][i] + "%",
+                top: [34, 34, 81, 81, 56][i] + "%",
                 transform: "translate(-50%,-50%)",
                 width: "max-content",
                 maxWidth: "44%",
@@ -672,9 +590,7 @@ function App() {
     const update = () => {
       if (!story.current) return;
       const b = story.current.getBoundingClientRect();
-      setProgress(
-        Math.max(0, Math.min(1, -b.top / Math.max(1, b.height - innerHeight))),
-      );
+      setProgress(Math.max(0, Math.min(1, -b.top / Math.max(1, innerHeight))));
     };
     window.addEventListener("scroll", update, { passive: true });
     update();
@@ -902,7 +818,15 @@ function App() {
                   ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
                 </button>
               )}
-              {selected?.[0] === "energy" && <Energy fr={fr} view={map ? "map" : failure ? "still" : "farm"} />}
+              {selected && (
+                <ModulePins
+                  key={selected[0]}
+                  zone={selected[0]}
+                  label={selected[fr ? 2 : 1]}
+                  fr={fr}
+                  view={map ? "map" : failure ? "still" : "farm"}
+                />
+              )}
               <span className="note" hidden={walk >= 0}>
                 {t(
                   "Concept model · not a site plan",
@@ -972,17 +896,6 @@ function App() {
               </button>
             </aside>
           </div>
-          {selected && chapters[selected[0]] && (
-            <div className="chapters">
-              {chapters[selected[0]].map((c, i) => (
-                <article key={i}>
-                  <small>0{i + 1}</small>
-                  <h2>{c[fr ? 1 : 0]}</h2>
-                  <p>{c[fr ? 3 : 2]}</p>
-                </article>
-              ))}
-            </div>
-          )}
         </section>
         <Services fr={fr} selected={selected} />
       </main>
