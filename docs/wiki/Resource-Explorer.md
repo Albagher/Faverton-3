@@ -34,3 +34,9 @@ Sur téléphone, ouvrir **Filtres et légende**. Choisir **Aucune**, puis active
 Pour les dix installations du tableau, choisir **Voir en 3D**. Sans WebGL, **Voir l’image** ouvre une vue fixe. Le schéma, les filtres et les listes accessibles au clavier restent disponibles.
 
 [RESOURCE_FLOWS.json](../../RESOURCE_FLOWS.json) fournit les libellés, les couleurs, les liaisons et les 48 positions indicatives. Des repères représentent les services externes. La salle d’exposition dispose de sa propre vue et reprend les flux de la formation faute de nœud distinct. Passer au conditionnement pour suivre la distribution. Les microalgues restent sans liaison. Séparer eaux pluviales, grises et noires. Valider la réutilisation de l’eau et la qualité du digestat avant tout usage agricole.
+
+## Routing / Tracé
+
+The [router](../../src/corridors.js) scores right-angle lanes by distance, bends, marker proximity, overlap and crossings. A dark separator shows which line passes above another. This is a projected diagram. Marker clearance approximates building footprints. Thick strokes indicate physical resources and thin strokes indicate knowledge, visitors or services. Focus or hover a list entry to isolate it. Choose **Support the Project** to see the related initiative.
+
+Le [tracé](../../src/corridors.js) privilégie les parcours orthogonaux courts et pénalise les virages, les obstacles, les superpositions et les croisements. Un contour sombre sépare les niveaux aux croisements. Les repères donnent une approximation de l’emprise des bâtiments. Traits épais pour les ressources physiques, fins pour les connaissances, visites et services. Survoler une liaison ou la sélectionner au clavier pour l’isoler. Choisir **Soutenir le projet** pour découvrir l’initiative correspondante.

@@ -11,7 +11,7 @@ Une personne pourrait dormir en yourte, participer à un atelier artistique et d
 | Navigation | Vite compile une application React. Le visiteur choisit une langue, puis l’un des cinq espaces. Il peut sélectionner un repère numéroté ou suivre la visite guidée. | [Application](../../src/main.jsx) · [Dépendances](../../package.json) |
 | Scène | React Three Fiber affiche le paysage, les bâtiments et les équipements conçus avec Three.js. La caméra cadre le sujet choisi à côté de sa fiche. | [Paysage](../../src/Landscape.jsx) · [Caméra](../../src/Closeup.js) · [Parcours](../../src/Walk.js) |
 | Contenu | L’espace et le numéro local déterminent la fiche bilingue. Le plan et la visite en images utilisent le même contenu. Sans WebGL, une image enregistrée remplace le gros plan en temps réel. | [Fiches](../../src/modules.js) · [Repères](../../src/ModulePins.jsx) · [Affichage](../../src/Display.jsx) |
-| Services | Le catalogue propose une estimation solaire indicative. Les réservations, paiements et comptes clients restent à développer. | [Services](../../src/Services.jsx) |
+| Services | Le catalogue propose une estimation solaire indicative. Le [mode test](Platform.md#français) gère les dons de test, les comptes et les demandes. Les réservations restent à confirmer. | [Services](../../src/Services.jsx) |
 
 Les [17 vues](Modules.md) présentent les activités. Le [graphe de ressources](../../RESOURCE_FLOWS.json) décrit leurs dépendances. Par exemple, la fiche hébergement regroupe les mini-maisons et les yourtes. Chacune a ses propres rejets d’eaux usées. Attribuer tous les visiteurs aux deux types de logement doublerait les effectifs.
 

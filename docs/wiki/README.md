@@ -8,6 +8,8 @@ Faverton est un projet de ferme en Normandie. Le guide présente le projet. Les 
 
 | English | Français |
 |---|---|
+| [Fundraising and accounts](Platform.md) | [Collecte et comptes](Platform.md#français) |
+| [API and database](../API.md) | [API et base de données](../API.md) |
 | [Physical architecture](Physical-Architecture.md) | [Architecture physique](Physical-Architecture.md) |
 | [Using the explorer](Resource-Explorer.md) | [Utiliser la carte](Resource-Explorer.md#français) |
 | [Architecture](EN.md#architecture) | [Architecture](FR.md#architecture) |

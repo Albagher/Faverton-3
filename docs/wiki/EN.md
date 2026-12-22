@@ -11,7 +11,7 @@ A visitor could stay in a yurt, attend an artist’s workshop and eat herbs grow
 | Navigation | Vite builds a React application. A visitor chooses a language and one of five areas, then selects a numbered marker or follows the tour. | [Application](../../src/main.jsx) · [Dependencies](../../package.json) |
 | Scene | React Three Fiber renders the Three.js landscape, buildings and equipment. A camera move frames the chosen subject beside its information panel. | [Landscape](../../src/Landscape.jsx) · [Camera](../../src/Closeup.js) · [Walk](../../src/Walk.js) |
 | Content | The area and local marker number select a bilingual entry. The map and still tour use the same content. Without WebGL, a saved image replaces the live close-up. | [Entries](../../src/modules.js) · [Markers](../../src/ModulePins.jsx) · [Display](../../src/Display.jsx) |
-| Services | The service catalogue includes an illustrative solar calculation. Booking, payment and customer accounts remain proposed. | [Services](../../src/Services.jsx) |
+| Services | The service catalogue includes an illustrative solar calculation. The [sandbox](Platform.md) supports test donations, accounts and requests. Bookings remain unconfirmed. | [Services](../../src/Services.jsx) |
 
 The [17 views](Modules.md) tell stories. The [resource graph](../../RESOURCE_FLOWS.json) describes dependencies. For example, the accommodation view covers both tiny houses and yurts. Each has its own wastewater links. A visitor count attached to accommodation cannot simply be assigned to both.
 
