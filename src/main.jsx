@@ -1,3 +1,5 @@
+import { frameDetail } from "./Closeup.js";
+import { Vector3 } from "three";
 import ModulePins from "./ModulePins";
 import { resetFarmAssets } from "./Materials.jsx";
 import { StillTour, createFarmRenderer, NoWebGL } from "./Display.jsx";
@@ -52,11 +54,30 @@ const zones = [
     [0, 0, 0],
   ],
 ];
-function Scene({ walk, selected, choose, motion, fr, progress, software }) {
+function Scene({
+  active,
+  animateDetail,
+  walk,
+  selected,
+  choose,
+  motion,
+  fr,
+  progress,
+  software,
+}) {
   const path = useRef(),
     controls = useRef(),
     focused = useRef(false);
-  useFrame(({ camera }, dt) => {
+  const move = useRef(null);
+  useFrame((state, dt) => {
+    const { camera } = state;
+    if (
+      move.current &&
+      (!selected || walk >= 0 || move.current.zone !== selected[0])
+    ) {
+      move.current = null;
+      camera.clearViewOffset();
+    }
     if (!controls.current) return;
     const mobile = camera.aspect < 0.86;
     const fov =
@@ -110,6 +131,25 @@ function Scene({ walk, selected, choose, motion, fr, progress, software }) {
       u = progress * progress * (3 - 2 * progress),
       a = start + u * sweep,
       r = dist + (6 - dist) * u;
+    if (
+      frameDetail(
+        move,
+        state,
+        controls.current,
+        selected,
+        active,
+        {
+          eye: new Vector3(
+            p[0] + Math.cos(start) * dist,
+            height,
+            p[2] + Math.sin(start) * dist,
+          ),
+          target: new Vector3(p[0], 0.8, p[2]),
+        },
+        animateDetail,
+      )
+    )
+      return;
     const k = motion ? 1 - Math.exp(-dt * 3) : 1;
     camera.position.lerp(
       {
@@ -171,7 +211,7 @@ function Scene({ walk, selected, choose, motion, fr, progress, software }) {
           position={z[5]}
           onClick={(e) => {
             e.stopPropagation();
-            if (walk < 0) choose(z);
+            if (walk < 0 && !selected) choose(z);
           }}
         >
           {walk < 0 && !selected && (
@@ -181,7 +221,7 @@ function Scene({ walk, selected, choose, motion, fr, progress, software }) {
                 aria-label={z[fr ? 2 : 1]}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (walk < 0) choose(z);
+                  if (walk < 0 && !selected) choose(z);
                 }}
               >
                 <b>0{zones.indexOf(z) + 1}</b>
@@ -196,7 +236,7 @@ function Scene({ walk, selected, choose, motion, fr, progress, software }) {
         ref={controls}
         enabled={!selected && walk < 0}
         enableDamping
-        minDistance={walk >= 0 ? 0.1 : selected ? 3 : 8}
+        minDistance={walk >= 0 || selected ? 0.1 : 8}
         maxDistance={45}
         maxPolarAngle={walk >= 0 ? Math.PI : Math.PI / 2.2}
       />
@@ -577,6 +617,7 @@ function App() {
     el.addEventListener("webglcontextlost", lost, true);
     return () => el.removeEventListener("webglcontextlost", lost, true);
   }, []);
+  const [active, setActive] = useState(null);
   const [walk, setWalk] = useState(-1);
   const [fr, setFr] = useState(false),
     [selected, choose] = useState(null),
@@ -598,6 +639,7 @@ function App() {
   }, [selected]);
   const select = (z) => {
     setWalk(-1);
+    setActive(null);
     choose(z);
     setProgress(0);
     requestAnimationFrame(() =>
@@ -729,6 +771,11 @@ function App() {
                     }
                   >
                     <Scene
+                      active={active}
+                      animateDetail={
+                        motionOverride ??
+                        !matchMedia("(prefers-reduced-motion: reduce)").matches
+                      }
                       software={compact}
                       walk={walk}
                       selected={selected}
@@ -820,6 +867,8 @@ function App() {
               )}
               {selected && (
                 <ModulePins
+                  active={active}
+                  setActive={setActive}
                   key={selected[0]}
                   zone={selected[0]}
                   label={selected[fr ? 2 : 1]}

@@ -828,3 +828,106 @@ header[hidden] {
     inset: 16% 50% 6% 0;
   }
 }
+
+/* Keep the subject clear while the camera approaches. */
+.world .modulePins:not([data-view="map"]):has(article) > div {
+  position: absolute;
+  inset: auto 0 6%;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+}
+.world
+  .modulePins:not([data-view="map"]):has(article)
+  > div
+  button.hotspot:nth-child(n) {
+  position: relative;
+  left: auto !important;
+  top: auto !important;
+  transform: none;
+}
+.modulePins:not([data-view="map"]):has(article) .hotspot:before,
+.modulePins:not([data-view="map"]):has(article) .hotspot:after,
+.modulePins:not([data-view="map"]):has(article) ~ .note {
+  display: none;
+}
+.modulePins:not([data-view="map"]) article {
+  top: 44%;
+  left: auto;
+  right: 3%;
+  bottom: auto;
+  transform: translateY(-50%);
+  width: min(37%, 350px);
+  max-height: 56%;
+}
+@media (max-width: 900px) and (min-height: 541px) {
+  .world .modulePins:not([data-view="map"]):has(article) > div {
+    inset: 10% 0 auto;
+    gap: 14px;
+  }
+  .modulePins:not([data-view="map"]):has(article) .hotspot span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .modulePins:not([data-view="map"]) article {
+    top: auto;
+    bottom: 11%;
+    width: 94%;
+    transform: none;
+    max-height: 29%;
+    font-size: 13px;
+  }
+}
+@media (max-height: 540px) {
+  .world .modulePins:not([data-view="map"]):has(article) > div {
+    inset: auto 26% 6% 3%;
+  }
+  .modulePins:not([data-view="map"]):has(article) .hotspot span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .modulePins:not([data-view="map"]) article {
+    width: 40%;
+    top: 46%;
+    max-height: 46%;
+  }
+}
+
+.detailStill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% center;
+}
+@media (max-width: 900px) and (min-height: 541px) {
+  .detailStill {
+    height: 76%;
+    object-position: 22% center;
+  }
+}
+.modulePins[data-view="still"]:has(article) {
+  background: #102a23;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .modulePins:not([data-view="map"]) article {
+    animation: revealInfo 0.38s ease-out;
+  }
+  .detailStill {
+    animation: revealInfo 0.48s ease-out;
+  }
+}
+@keyframes revealInfo {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

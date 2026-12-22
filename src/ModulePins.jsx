@@ -1,8 +1,14 @@
 import { modules, positions } from "./modules.js";
-import React, { useState } from "react";
+import React from "react";
 
-export default function ModulePins({ fr, view, zone, label }) {
-  const [active, setActive] = useState(null);
+export default function ModulePins({
+  active,
+  setActive,
+  fr,
+  view,
+  zone,
+  label,
+}) {
   const items = modules[zone].map((pair) => pair[Number(fr)]);
   const item = items[active];
   const points = positions[zone][view];
@@ -11,7 +17,7 @@ export default function ModulePins({ fr, view, zone, label }) {
   // Prefer a free space next to the selected marker, keeping all four clickable.
   React.useLayoutEffect(() => {
     const box = panel.current;
-    if (!box) return;
+    if (!box || view !== "map") return;
     function place() {
       const area = box.parentElement.getBoundingClientRect();
       const bounds = pins.current.map((pin) => pin.getBoundingClientRect());
@@ -76,6 +82,15 @@ export default function ModulePins({ fr, view, zone, label }) {
         if (e.key === "Escape") close();
       }}
     >
+      {view === "still" && item && (
+        <img
+          key={"still-" + active}
+          className="detailStill"
+          src={`/views/modules/${zone}-${active}.jpg`}
+          alt={item[0]}
+          onError={(e) => (e.currentTarget.hidden = true)}
+        />
+      )}
       <div role="group" aria-label={label}>
         {items.map(([name], i) => (
           <button
