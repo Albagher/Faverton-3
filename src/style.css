@@ -268,39 +268,12 @@ footer {
   background: #101d17;
   padding: 12px 0;
 }
-.chapters {
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
-}
-.chapters article {
-  min-height: 65vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  width: min(340px, 90%);
-  margin-left: auto;
-  padding: 24px;
-  background: linear-gradient(90deg, transparent, #101d17ee);
-  text-shadow: 0 2px 10px #000;
-}
-.chapters small {
-  color: #d6bd88;
-}
-.chapters h2 {
-  font-size: clamp(30px, 4vw, 55px);
-}
 @media (max-width: 760px) {
   .story.active .explore {
     display: block;
   }
   .story.active aside {
     display: none;
-  }
-  .chapters article {
-    min-height: 55vh;
-    background: #101d17dd;
   }
 }
 header {
@@ -483,10 +456,6 @@ aside,
 .story.active aside {
   display: none;
 }
-.chapters article {
-  background: linear-gradient(90deg, transparent, #101d17ed 20%);
-  padding-left: 56px;
-}
 .pin {
   z-index: 4;
 }
@@ -652,14 +621,14 @@ header[hidden] {
   }
 }
 
-.energy {
+.modulePins {
   position: absolute;
   inset: 0;
   z-index: 9;
   pointer-events: none;
   color: #fff6de;
 }
-.energy .hotspot {
+.modulePins .hotspot {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;
@@ -670,7 +639,7 @@ header[hidden] {
   box-shadow: none;
   background: transparent;
 }
-.energy .hotspot span {
+.modulePins .hotspot span {
   display: block;
   font-size: 13px;
   padding: 6px 12px;
@@ -680,23 +649,23 @@ header[hidden] {
   border: 1px solid #fff8;
   box-shadow: 0 3px 12px #0004;
 }
-.energy .hotspot b {
+.modulePins .hotspot b {
   width: 32px;
   height: 32px;
   box-shadow:
     0 0 0 4px #fff5,
     0 2px 8px #0005;
 }
-.energy .hotspot:is(:hover, [aria-expanded="true"]) span {
+.modulePins .hotspot:is(:hover, [aria-expanded="true"]) span {
   background: #ffe0a2;
   color: #142d23;
 }
-.energy .hotspot[aria-expanded="true"] b {
+.modulePins .hotspot[aria-expanded="true"] b {
   background: #142d23;
   color: #ffe0a2;
   outline: 2px solid #ffe0a2;
 }
-.energy article {
+.modulePins article {
   position: absolute;
   pointer-events: auto;
   width: min(38%, 350px);
@@ -710,43 +679,43 @@ header[hidden] {
   padding: 18px;
   font: 14px/1.45 system-ui;
 }
-.energy article button {
+.modulePins article button {
   float: right;
   padding: 5px 12px;
   font-size: 20px;
 }
-.energy h3 {
+.modulePins h3 {
   font: 28px Georgia;
   margin: 0 0 12px;
 }
-.energy article div {
+.modulePins article div {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 6px;
   align-items: center;
 }
-.energy article span {
+.modulePins article span {
   font-size: 12px;
   color: #ffdf9e;
 }
-.energy article span + span:before {
+.modulePins article span + span:before {
   content: "→";
   padding-right: 4px;
 }
-.energy p {
+.modulePins p {
   font: inherit;
   color: inherit;
   margin: 10px 0;
 }
-.energy a {
+.modulePins a {
   color: #ffdf9e;
 }
-.world:has(.energy article) .graphicsNotice {
+.world:has(.modulePins article) .graphicsNotice {
   display: none;
 }
 
-.world:has(.energy) .graphicsNotice {
+.world:has(.modulePins) .graphicsNotice {
   top: 8px;
   bottom: auto;
   right: 10px;
@@ -755,49 +724,49 @@ header[hidden] {
 }
 
 @media (max-width: 760px) {
-  .energy .hotspot span {
+  .modulePins .hotspot span {
     font-size: 11px;
     padding: 5px 8px;
   }
-  .energy[data-view="still"] .hotspot:nth-child(1) {
+  .modulePins[data-zone="energy"][data-view="still"] .hotspot:nth-child(1) {
     left: 42% !important;
     top: 39% !important;
   }
-  .energy[data-view="still"] .hotspot:nth-child(4) {
+  .modulePins[data-zone="energy"][data-view="still"] .hotspot:nth-child(4) {
     left: 65% !important;
     top: 57% !important;
   }
-  .energy[data-view="map"] .hotspot:nth-child(1) {
+  .modulePins[data-zone="energy"][data-view="map"] .hotspot:nth-child(1) {
     left: 35% !important;
     top: 28% !important;
   }
-  .energy[data-view="map"] .hotspot:nth-child(3) {
+  .modulePins[data-zone="energy"][data-view="map"] .hotspot:nth-child(3) {
     left: 71% !important;
     top: 19% !important;
   }
-  .energy .hotspot:nth-child(2) {
+  .modulePins[data-zone="energy"] .hotspot:nth-child(2) {
     min-width: 0;
     left: max(19%, var(--x)) !important;
   }
-  .energy ~ .note {
+  .modulePins ~ .note {
     display: none;
   }
 }
 @media (max-width: 900px), (max-height: 540px) {
-  .energy:has(article) > div {
+  .modulePins:has(article) > div {
     position: absolute;
     inset: 10% 0 42%;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     place-items: center;
   }
-  .world .energy[data-view]:has(article) > div .hotspot:nth-child(n) {
+  .world .modulePins[data-view]:has(article) > div .hotspot:nth-child(n) {
     position: relative;
     left: auto !important;
     top: auto !important;
     transform: none;
   }
-  .energy article {
+  .modulePins article {
     left: 4%;
     width: 92%;
     top: auto;
@@ -806,29 +775,56 @@ header[hidden] {
     max-height: 32%;
     font-size: 13px;
   }
-  .energy h3 {
+  .modulePins h3 {
     font-size: 22px;
   }
-  .energy:has(article) ~ .note {
+  .modulePins:has(article) ~ .note {
     display: none;
   }
 }
 @media (max-height: 540px) {
-  .energy .hotspot:after,
-  .energy .hotspot:before {
+  .modulePins .hotspot:after,
+  .modulePins .hotspot:before {
     display: none;
   }
-  .energy .hotspot b {
+  .modulePins .hotspot b {
     width: 22px;
     height: 22px;
   }
-  .energy:has(article) > div {
+  .modulePins:has(article) > div {
     inset: 14% 50% 6% 0;
   }
-  .energy article {
+  .modulePins article {
     left: 50%;
     width: 48%;
     max-height: 56%;
     bottom: 23%;
+  }
+}
+
+@media (max-width: 760px), (max-height: 540px) {
+  .modulePins:not([data-zone="energy"]) > div {
+    position: absolute;
+    inset: 17% 0 20%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    place-items: center;
+  }
+  .modulePins:not([data-zone="energy"]) .hotspot {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none;
+  }
+  .modulePins .hotspot:nth-child(3):last-child {
+    grid-column: span 2;
+  }
+  .world .modulePins:has(article) > div {
+    inset: 12% 0 42%;
+  }
+}
+@media (max-height: 540px) {
+  .world .modulePins:has(article) > div {
+    inset: 16% 50% 6% 0;
   }
 }

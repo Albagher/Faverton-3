@@ -1,85 +1,11 @@
+import { modules, positions } from "./modules.js";
 import React, { useState } from "react";
 
-const systems = [
-  [
-    [
-      "Solar panels",
-      "Sunlight|PV cells|Inverter|AC power",
-      "Panels produce direct current. An inverter converts it into electricity for the farm. Shade and roof orientation affect the yield.",
-    ],
-    [
-      "Panneaux solaires",
-      "Soleil|Cellules PV|Onduleur|Courant alternatif",
-      "Les panneaux produisent du courant continu. Un onduleur le convertit pour la ferme. L’ombre et l’orientation du toit influencent le rendement.",
-    ],
-  ],
-  [
-    [
-      "Hydroelectric",
-      "River flow|Turbine|Generator|Power",
-      "The current spins a submerged turbine connected to a generator. Seasonal flow and fish passage must be assessed before choosing a site.",
-    ],
-    [
-      "Hydroélectricité",
-      "Courant|Hydrolienne|Alternateur|Électricité",
-      "Le courant entraîne une hydrolienne reliée à un alternateur. Le choix du site dépend du débit saisonnier et du passage des poissons.",
-    ],
-  ],
-  [
-    [
-      "Wind turbines",
-      "Wind|Rotor|Generator|Power",
-      "Wind turns the blades and drives a generator. Measuring wind at hub height helps identify places sheltered by trees or buildings.",
-    ],
-    [
-      "Éoliennes",
-      "Vent|Rotor|Alternateur|Électricité",
-      "Le vent fait tourner les pales et entraîne un alternateur. Les mesures à hauteur du moyeu révèlent les zones abritées par les arbres ou les bâtiments.",
-    ],
-  ],
-  [
-    [
-      "Biogas",
-      "Food waste|Digester|Biogas|Cooking",
-      "A HomeBiogas digester produces cooking gas and digestate. Generating electricity would require enough gas, gas treatment and a separate compatible generator.",
-      "Treated gas|Generator|Electricity",
-    ],
-    [
-      "Biogaz",
-      "Déchets alimentaires|Digesteur|Biogaz|Cuisson",
-      "Un digesteur HomeBiogas produit du gaz de cuisson et du digestat. Pour produire de l’électricité, il faudrait assez de gaz, un traitement et un groupe électrogène compatible.",
-      "Gaz traité|Groupe électrogène|Électricité",
-    ],
-  ],
-];
-
-// Marker centres in the three energy views, in percent.
-const anchors = {
-  farm: [
-    [48, 43],
-    [34, 23],
-    [76, 26],
-    [63, 68],
-  ],
-  map: [
-    [43, 24],
-    [17, 47],
-    [64, 21],
-    [69, 66],
-  ],
-  still: [
-    [39, 43],
-    [17, 48],
-    [29, 27],
-    [54, 51],
-  ],
-};
-
-export default function Energy({ fr, view }) {
+export default function ModulePins({ fr, view, zone, label }) {
   const [active, setActive] = useState(null);
-  const items = systems.map((pair) => pair[Number(fr)]);
+  const items = modules[zone].map((pair) => pair[Number(fr)]);
   const item = items[active];
-  const points = anchors[view];
+  const points = positions[zone][view];
   const panel = React.useRef(null);
   const pins = React.useRef([]);
   // Prefer a free space next to the selected marker, keeping all four clickable.
@@ -142,14 +68,15 @@ export default function Energy({ fr, view }) {
   }
   return (
     <section
-      className="energy"
+      className="modulePins"
+      data-zone={zone}
       data-view={view}
-      aria-label={fr ? "Énergies renouvelables" : "Renewable energy"}
+      aria-label={label}
       onKeyDown={(e) => {
         if (e.key === "Escape") close();
       }}
     >
-      <div role="group" aria-label="Sources">
+      <div role="group" aria-label={label}>
         {items.map(([name], i) => (
           <button
             key={i}
@@ -161,7 +88,7 @@ export default function Energy({ fr, view }) {
               top: points[i][1] + "%",
             }}
             aria-expanded={active === i}
-            aria-controls={active === i ? "energy-info" : undefined}
+            aria-controls={active === i ? "module-info" : undefined}
             onClick={() => setActive(active === i ? null : i)}
           >
             <span>{name}</span>
@@ -170,7 +97,7 @@ export default function Energy({ fr, view }) {
         ))}
       </div>
       {item && (
-        <article key={active} id="energy-info" aria-live="polite" ref={panel}>
+        <article key={active} id="module-info" aria-live="polite" ref={panel}>
           <button aria-label={fr ? "Fermer" : "Close"} onClick={close}>
             ×
           </button>
@@ -185,12 +112,12 @@ export default function Energy({ fr, view }) {
             </div>
           ))}
           <p>{item[2]}</p>
-          {active === 0 && (
+          {zone === "energy" && active === 0 && (
             <a href="#services">
               {fr ? "Estimation solaire" : "Solar estimate"} ↓
             </a>
           )}
-          {active === 3 && (
+          {zone === "energy" && active === 3 && (
             <a
               href="https://www.homebiogas.com/"
               target="_blank"
