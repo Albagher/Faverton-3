@@ -13,16 +13,18 @@ export function SupportLink({ fr, id }) {
     </a>
   );
 }
+let bearer = "";
 export async function api(path, data) {
+  const auth = bearer ? { Authorization: "Bearer " + bearer } : {};
   const r = await fetch(
     "/api/" + path,
     data
       ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { ...auth, "Content-Type": "application/json" },
           body: JSON.stringify(data),
         }
-      : {},
+      : { headers: auth },
   );
   if (!r.ok) throw Error(r.status);
   return r.json();
@@ -79,8 +81,8 @@ export function Funding({ fr, setFr }) {
       {c.target && c.raised != null ? (
         <>
           <strong>
-            {money(c.raised)} / {money(c.target)} ·{" "}
-            {Math.floor((c.raised * 100) / c.target)}%
+            {t("Sandbox only", "Mode test")} · {money(c.raised)} /{" "}
+            {money(c.target)} · {Math.floor((c.raised * 100) / c.target)}%
           </strong>
           <progress aria-label={c[lang]} value={c.raised} max={c.target} />
         </>
@@ -132,7 +134,7 @@ export function Funding({ fr, setFr }) {
         </div>
         {nav}
         {open && (
-          <div className="fundGrid">
+          <div className={page === "admin" ? "consoleGrid" : "fundGrid"}>
             <div>
               <img src={item.image} alt={item[lang]} />
               <small>
@@ -170,9 +172,15 @@ export function Funding({ fr, setFr }) {
               {page === "thanks" && (
                 <p>
                   {t(
-                    "Checkout closed. Confirmation follows payment verification by email.",
-                    "Paiement terminé. Une confirmation sera envoyée par courriel après vérification.",
+                    "Checkout closed. Check your account for verified payments. Test emails are restricted.",
+                    "Paiement terminé. Consultez votre compte après vérification. Courriels de test limités.",
                   )}
+                </p>
+              )}
+              {page === "transparency" && info.names?.length > 0 && (
+                <p>
+                  {t("Thanks to", "Merci à")}{" "}
+                  {info.names.map((n) => n.recognition).join(" · ")}
                 </p>
               )}
               {page === "transparency" &&
@@ -189,7 +197,7 @@ export function Funding({ fr, setFr }) {
                   </section>
                 ))}
               {["account", "admin"].includes(page) && (
-                <Account {...{ info, t, lang, money, page }} />
+                <Account {...{ load, item, info, t, lang, money, page }} />
               )}
               <details>
                 <summary>
@@ -286,18 +294,20 @@ function Contribution({ page, item, info, t, lang }) {
               onChange={(e) => change(e.target.value)}
             />
           </label>
-          <label>
-            <input
-              type="checkbox"
-              name="recognize"
-              checked={publicName}
-              onChange={(e) => show(e.target.checked)}
-            />
-            {t(
-              "Publish my chosen name (anonymous by default)",
-              "Publier mon nom choisi (anonyme par défaut)",
-            )}
-          </label>
+          {info.user && (
+            <label>
+              <input
+                type="checkbox"
+                name="recognize"
+                checked={publicName}
+                onChange={(e) => show(e.target.checked)}
+              />
+              {t(
+                "Publish my chosen name (anonymous by default)",
+                "Publier mon nom choisi (anonyme par défaut)",
+              )}
+            </label>
+          )}
           {publicName && (
             <label>
               {t("Public name", "Nom public")}
@@ -370,6 +380,471 @@ function Contribution({ page, item, info, t, lang }) {
     </form>
   );
 }
-function Account({ t }) {
-  return t("Account setup pending", "Configuration du compte en attente");
+function download(name, text) {
+  const url = URL.createObjectURL(
+    new Blob([text], {
+      type: name.endsWith(".csv") ? "text/csv" : "text/plain",
+    }),
+  );
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function Account({ info, item, load, t, lang, money, page }) {
+  const [sent, set] = useState(false),
+    [data, show] = useState(null),
+    [msg, say] = useState("");
+  const { auth, user } = info;
+  const admin = page === "admin";
+  const reload = () => api(admin ? "dashboard" : "history").then(show);
+  const error = () =>
+    say(
+      t(
+        "Request denied or unavailable. Check your session.",
+        "Demande refusée ou indisponible. Vérifiez votre session.",
+      ),
+    );
+  useEffect(() => {
+    if (user) reload().catch(error);
+  }, [user, page]);
+  async function login(e) {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(e.target));
+    try {
+      const r = await fetch(
+        auth.url + "/auth/v1/" + (sent ? "verify" : "otp"),
+        {
+          method: "POST",
+          headers: { apikey: auth.key, "Content-Type": "application/json" },
+          body: JSON.stringify(
+            sent
+              ? { ...fields, type: "email" }
+              : { ...fields, create_user: true },
+          ),
+        },
+      );
+      if (!r.ok) throw Error();
+      if (!sent) {
+        set(true);
+        say(
+          t(
+            "Check your email for the code.",
+            "Consultez le code reçu par courriel.",
+          ),
+        );
+        return;
+      }
+      bearer = "" + (await r.json()).access_token;
+      load(await api("public"));
+      say("");
+    } catch {
+      bearer = "";
+      error();
+    }
+  }
+  async function run(action, body) {
+    try {
+      const result = await api(action, body);
+      if (result.url) {
+        location.assign(result.url);
+        return;
+      }
+      await reload();
+      load(await api("public"));
+      say(t("Saved", "Enregistré"));
+    } catch {
+      error();
+    }
+  }
+  if (!user)
+    return auth ? (
+      <form onSubmit={login}>
+        <label>
+          Email
+          <input type="email" name="email" readOnly={sent} required />
+        </label>
+        {sent && (
+          <label>
+            Code
+            <input name="token" autoComplete="one-time-code" required />
+          </label>
+        )}
+        <button>
+          {sent
+            ? t("Sign in", "Connexion")
+            : t("Send sign-in code", "Envoyer le code de connexion")}
+        </button>
+        <output>{msg}</output>
+      </form>
+    ) : (
+      t(
+        "Account access requires sandbox configuration.",
+        "Accès au compte après configuration du mode test.",
+      )
+    );
+  return (
+    <>
+      <button
+        onClick={() => {
+          bearer = "";
+          show(null);
+          load({});
+          location.reload();
+        }}
+      >
+        {t("Sign out", "Déconnexion")}
+      </button>{" "}
+      <a href={"#donate/" + item.id}>{t("Donate", "Faire un don")}</a>
+      <output aria-live="polite">{msg}</output>
+      {data &&
+        (admin ? (
+          <Dashboard {...{ data, run, t, money, lang, user }} />
+        ) : (
+          <>
+            {["admin", "editor", "finance"].includes(user.role) && (
+              <p>
+                <a href="#admin">Administration</a>
+              </p>
+            )}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = e.target.elements;
+                run("preferences", {
+                  updates: f.updates.checked,
+                  withdraw: f.withdraw.checked,
+                  erase: f.erase.checked,
+                });
+              }}
+            >
+              <label>
+                <input
+                  type="checkbox"
+                  name="updates"
+                  defaultChecked={user.updates}
+                />
+                {t("Receive project updates", "Recevoir les actualités")}
+              </label>
+              <label>
+                <input type="checkbox" name="withdraw" />
+                {t("Remove my public names", "Retirer mes noms publics")}
+              </label>
+              <label>
+                <input type="checkbox" name="erase" />
+                {t("Request data erasure", "Demander l’effacement")}
+              </label>
+              <button>{t("Save preferences", "Enregistrer")}</button>
+            </form>
+            {data.documents.map((d) => (
+              <button key={d.id} onClick={() => run("document", { id: d.id })}>
+                {d.title} · PDF
+              </button>
+            ))}
+            <h3>{t("Test payments", "Paiements de test")}</h3>
+            {data.payments.map((p) => (
+              <section key={p.id}>
+                {p.campaign} · {money(p.amount - p.refunded)} ·{" "}
+                {p.created.slice(0, 10)}
+                <button
+                  onClick={() =>
+                    download(
+                      p.id + ".txt",
+                      [
+                        "Faverton · TEST",
+                        t(
+                          "Payment confirmation · no tax receipt",
+                          "Confirmation de paiement · aucun reçu fiscal",
+                        ),
+                        p.id,
+                        p.created,
+                        p.campaign,
+                        money(p.amount),
+                        t("Refunded", "Remboursé") + " " + money(p.refunded),
+                      ].join("\n"),
+                    )
+                  }
+                >
+                  {t("Download confirmation", "Télécharger la confirmation")}
+                </button>
+                {p.active && (
+                  <button onClick={() => run("portal", { id: p.donation })}>
+                    {t("Manage subscription", "Gérer l’abonnement")}
+                  </button>
+                )}
+              </section>
+            ))}
+          </>
+        ))}
+    </>
+  );
+}
+function Dashboard({ data, run, t, money, lang, user }) {
+  const [id, pick] = useState("farm");
+  const selected = data.campaigns.find((c) => c.id === id);
+  const c = selected?.content;
+  const editor = ["admin", "editor"].includes(user.role);
+  const sum = (a) => a.reduce((n, x) => n + x.amount - (x.refunded || 0), 0);
+  function csv() {
+    const list = data.payments;
+    const keys = [
+      "created",
+      "id",
+      "campaign",
+      "frequency",
+      "amount",
+      "refunded",
+    ];
+    download(
+      "faverton-test-eur-cents.csv",
+      [
+        keys.join(","),
+        ...list.map((row) =>
+          keys
+            .map((k) => '"' + String(row[k]).replace(/"/g, '""') + '"')
+            .join(","),
+        ),
+      ].join("\r\n"),
+    );
+  }
+  function submit(e) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    run("campaign", {
+      id: f.id,
+      en: f.en,
+      fr: f.fr,
+      description: { en: f.descEn, fr: f.descFr },
+      update: { en: f.noteEn, fr: f.noteFr },
+      image: f.image,
+      ...(f.video ? { video: f.video } : {}),
+      target: f.target ? Math.round(f.target * 100) : null,
+      published: !!f.published,
+    });
+  }
+  return (
+    <div>
+      <h2>Administration · TEST</h2>
+      {data.payments && (
+        <section>
+          <h3>
+            {t("Net funds", "Fonds nets")} · {money(sum(data.payments))}
+          </h3>
+          <p>
+            {t("Active monthly commitments", "Engagements mensuels actifs")} ·{" "}
+            {money(sum(data.recurring))}
+          </p>
+          <button onClick={csv}>CSV · EUR cents</button>
+        </section>
+      )}
+      <label>
+        {t("Campaign", "Campagne")}
+        <select value={id} onChange={(e) => pick(e.target.value)}>
+          {data.campaigns.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.content[lang]} · {money(x.raised)}
+            </option>
+          ))}
+          {editor && <option value="">+ {t("New", "Nouvelle")}</option>}
+        </select>
+      </label>
+      {editor && (
+        <details>
+          <summary>{t("Campaign editor", "Édition de campagne")}</summary>
+          <form key={id} onSubmit={submit}>
+            <label>
+              ID
+              <input
+                name="id"
+                required
+                readOnly={!!id}
+                defaultValue={id}
+                pattern="[a-z][a-z0-9_\\-]*"
+              />
+            </label>
+            {["en", "fr"].map((k) => (
+              <fieldset key={k}>
+                <legend>{k.toUpperCase()}</legend>
+                <label>
+                  {t("Title", "Titre")}
+                  <input name={k} required defaultValue={c?.[k]} />
+                </label>
+                <label>
+                  Description
+                  <textarea
+                    name={k === "en" ? "descEn" : "descFr"}
+                    required
+                    defaultValue={c?.description[k]}
+                  />
+                </label>
+                <label>
+                  {t("Milestones & updates", "Étapes et actualités")}
+                  <textarea
+                    name={k === "en" ? "noteEn" : "noteFr"}
+                    required
+                    defaultValue={c?.update?.[k]}
+                  />
+                </label>
+              </fieldset>
+            ))}
+            <label>
+              Image
+              <input
+                name="image"
+                required
+                defaultValue={c?.image || "/views/facilities/training.jpg"}
+              />
+            </label>
+            <label>
+              {t("Video", "Vidéo")}
+              <input type="url" name="video" defaultValue={c?.video} />
+            </label>
+            <label>
+              {t("Target (€)", "Objectif (€)")}
+              <input
+                type="number"
+                step=".01"
+                min=".01"
+                name="target"
+                defaultValue={selected?.target ? selected.target / 100 : ""}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="published"
+                defaultChecked={selected?.published}
+              />
+              {t(
+                "Publish verified test figures & updates",
+                "Publier les chiffres de test vérifiés et les actualités",
+              )}
+            </label>
+            <button>{t("Save campaign", "Enregistrer la campagne")}</button>
+          </form>
+        </details>
+      )}
+      {data.payments && id && (
+        <details>
+          <summary>
+            {t("Allocation & payments", "Affectation et paiements")}
+          </summary>
+          {selected.allocations.map((a) => (
+            <p key={a.id}>
+              {money(a.amount)} · {a.note[lang]}
+            </p>
+          ))}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = e.target.elements;
+              run("allocation", {
+                campaign: id,
+                amount: Math.round(f.amount.value * 100),
+                note: { en: f.en.value, fr: f.fr.value },
+              });
+            }}
+          >
+            <label>
+              EUR
+              <input
+                type="number"
+                name="amount"
+                min=".01"
+                step=".01"
+                required
+              />
+            </label>
+            <label>
+              EN
+              <input required name="en" />
+            </label>
+            <label>
+              FR
+              <input required name="fr" />
+            </label>
+            <button>{t("Record expenditure", "Enregistrer la dépense")}</button>
+          </form>
+          {data.payments
+            .filter((p) => p.campaign === id)
+            .map((p) => (
+              <section key={p.id}>
+                {p.created} · {p.frequency} · {p.id} ·{" "}
+                {money(p.amount - p.refunded)}
+                <button onClick={() => run("reconcile", { id: p.id })}>
+                  {t("Reconcile", "Rapprocher")}
+                </button>
+                {!p.refunded && (
+                  <button
+                    onClick={() => {
+                      if (
+                        confirm(
+                          t(
+                            "Refund this test payment?",
+                            "Rembourser ce paiement test ?",
+                          ),
+                        )
+                      )
+                        run("refund", { id: p.id });
+                    }}
+                  >
+                    {t("Refund", "Rembourser")}
+                  </button>
+                )}
+              </section>
+            ))}
+        </details>
+      )}
+      {data.leads &&
+        ["invest", "sponsor"].map((channel) => (
+          <details key={channel}>
+            <summary>
+              {channel === "invest"
+                ? t("Investors", "Investisseurs")
+                : t("Sponsors", "Mécènes")}
+            </summary>
+            {data.leads
+              .filter((l) => l.channel === channel)
+              .map((l) => (
+                <section key={l.id}>
+                  {l.campaign} · {l.name} · {l.email} ·{" "}
+                  {l.meeting && t("Meeting requested", "Rendez-vous demandé")}
+                  <p>{l.message}</p>
+                  <label>
+                    {t("Status", "Statut")}
+                    <select
+                      value={l.status}
+                      onChange={(e) =>
+                        run("lead-status", { id: l.id, status: e.target.value })
+                      }
+                    >
+                      <option value="new">{t("New", "Nouveau")}</option>
+                      <option value="contacted">
+                        {t("Contacted", "Contacté")}
+                      </option>
+                      <option value="closed">{t("Closed", "Clos")}</option>
+                    </select>
+                  </label>
+                </section>
+              ))}
+          </details>
+        ))}
+      {["profiles", "refunds", "events", "audit"].map(
+        (k) =>
+          data[k] && (
+            <details key={k}>
+              <summary>{k}</summary>
+              {data[k].map((x) => (
+                <p key={x.id}>
+                  {Object.entries(x)
+                    .map(([field, v]) => field + " · " + String(v))
+                    .join(" / ")}
+                </p>
+              ))}
+            </details>
+          ),
+      )}
+    </div>
+  );
 }

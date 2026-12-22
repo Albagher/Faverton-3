@@ -188,3 +188,22 @@ body:has(.fund[open]) {
     display: none;
   }
 }
+.consoleGrid > div:first-child {
+  display: none;
+}
+.consoleGrid {
+  overflow-wrap: anywhere;
+}
+.consoleGrid fieldset,
+.fund form,
+.fund label {
+  min-width: 0;
+}
+.fund output {
+  display: block;
+  font-weight: 600;
+}
+.fund summary {
+  cursor: pointer;
+  padding: 9px;
+}

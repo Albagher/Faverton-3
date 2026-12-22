@@ -1,0 +1,141 @@
+import { chromium } from "playwright";
+import { PGlite } from "@electric-sql/pglite";
+import { createServer } from "node:http";
+import { handler } from "../server/http.js";
+import { provider } from "../server/payments.js";
+import { migrate } from "../server/db.js";
+import assert from "node:assert/strict";
+const env = {
+  STRIPE_SECRET_KEY: "sk_test_fixture",
+  STRIPE_WEBHOOK_SECRET: "whsec_fixture",
+  FUNDRAISING_MODE: "sandbox",
+  APP_ORIGIN: "http://localhost:5173",
+  SUPABASE_URL: "http://127.0.0.1:4243",
+  SUPABASE_ANON_KEY: "test",
+};
+const stripe = provider(env);
+let params;
+stripe.checkout.sessions.create = async (p) => {
+  params = p;
+  return {
+    id: "cs_test",
+    livemode: false,
+    url: "https://checkout.stripe.com/fixture",
+  };
+};
+stripe.paymentIntents.retrieve = async (id) => ({
+  id,
+  amount_received: 5000,
+  status: "succeeded",
+  metadata: params.metadata,
+  livemode: false,
+  currency: "eur",
+  latest_charge: { captured: true, paid: true, amount_refunded: 0 },
+});
+const db = new PGlite();
+await migrate(db);
+const id = crypto.randomUUID();
+await db.query("insert into profiles(id,role) values($1,'admin')", [id]);
+const auth = createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", env.APP_ORIGIN);
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, apikey");
+  res.end(
+    JSON.stringify(
+      req.url.endsWith("/user") &&
+        req.headers.authorization === "Bearer fixture"
+        ? { id, email_confirmed_at: "confirmed" }
+        : { access_token: "fixture" },
+    ),
+  );
+}).listen(4243, "127.0.0.1");
+const server = createServer(handler(db, env, stripe)).listen(4242, "127.0.0.1");
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
+  args: ["--disable-webgl", "--no-sandbox"],
+});
+try {
+  const p = await b.newPage({ viewport: { width: 390, height: 840 } });
+  p.setDefaultTimeout(10000);
+  p.on("pageerror", (e) => {
+    if (e.name !== "NoWebGL") throw e;
+  });
+  p.on("response", (r) => {
+    if (r.status() >= 400) console.log(r.url(), r.status());
+  });
+  await p.route("https://checkout.stripe.com/**", (r) =>
+    r.fulfill({ contentType: "text/html", body: "Test provider" }),
+  );
+  await p.goto(env.APP_ORIGIN);
+  await p.locator(".openNet").click();
+  await p.locator(".picker select").selectOption("solar");
+  await p.locator(".net .give").click();
+  const d = p.locator("dialog");
+  const click = (name) => d.getByText(name, { exact: true }).click();
+  assert.equal(await d.locator("select").first().inputValue(), "solar");
+  await click("My account");
+  await d.locator("[name=email]").fill("user@example.test");
+  await click("Send sign-in code");
+  await d.locator("[name=token]").fill("123456");
+  await click("Sign in");
+  await d.getByText("Sign out").waitFor();
+  await d.locator(".fundTabs a").first().click();
+  await click("€50");
+  await d.locator("[name=consent]").check();
+  await click("Secure test checkout");
+  await p.waitForURL("https://checkout.stripe.com/fixture");
+  assert.equal(params.line_items[0].price_data.unit_amount, 5000);
+  const payload = JSON.stringify({
+    id: "evt_browser",
+    type: "payment_intent.succeeded",
+    livemode: false,
+    data: { object: { id: "pi_browser", metadata: params.metadata } },
+  });
+  const signature = stripe.webhooks.generateTestHeaderString({
+    payload,
+    secret: env.STRIPE_WEBHOOK_SECRET,
+  });
+  assert.equal(
+    (
+      await fetch("http://127.0.0.1:4242/api/webhook", {
+        method: "POST",
+        body: payload,
+        headers: { "stripe-signature": signature },
+      })
+    ).status,
+    200,
+  );
+  await p.goto(params.success_url);
+  await click("My account");
+  if (
+    (await d.locator("[name=email]").count()) ||
+    !(await d.getByText("Sign out").count())
+  ) {
+    await d.locator("[name=email]").fill("user@example.test");
+    await click("Send sign-in code");
+    await d.locator("[name=token]").fill("123456");
+    await click("Sign in");
+  }
+  await Promise.all([
+    p.waitForEvent("download"),
+    click("Download confirmation"),
+  ]);
+  await click("Administration");
+  await d.getByText(/Net funds.*50/).waitFor();
+  await Promise.all([p.waitForEvent("download"), click("CSV · EUR cents")]);
+  await click("Investors");
+  await d.locator(".fundTabs a").nth(2).click();
+  await d.locator("[name=name]").fill("Test");
+  await d.locator("[name=email]").fill("user@example.test");
+  await d.locator("[name=message]").fill("Meeting");
+  await d.locator("[name=consent]").check();
+  await click("Send inquiry");
+  await d.getByText("Request recorded.").waitFor();
+  console.log(
+    "PASS facility, OTP, checkout, signed webhook, history, downloads, admin report and investor lead",
+  );
+} finally {
+  await b.close();
+  server.close();
+  auth.close();
+  await db.close();
+}

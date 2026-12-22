@@ -31,7 +31,7 @@ export async function checkout({ db, stripe, origin, user }, body) {
   requireThat(stripe, 503);
   const { key, campaign, frequency, amount, lang, name, recognize } =
     gift.parse(body);
-  requireThat(!recognize || name);
+  requireThat(!recognize || (name && user));
   const owner = user?.id || null;
   const {
     rows: [c],

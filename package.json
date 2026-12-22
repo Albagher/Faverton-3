@@ -10,7 +10,8 @@
     "migrate": "node server/migrate.js",
     "test": "node --test",
     "api": "node --env-file-if-exists=.env server/local.js",
-    "worker": "node --env-file-if-exists=.env server/worker.js"
+    "worker": "node --env-file-if-exists=.env server/worker.js",
+    "test:e2e": "node tools/fundraising-e2e.mjs"
   },
   "dependencies": {
     "@react-three/drei": "9.114.3",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "playwright": "^1.66.1",
     "vite": "6.4.1"
   }
 }
