@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "migrate": "node server/migrate.js",
-    "test": "node --test"
+    "test": "node --test",
+    "api": "node --env-file-if-exists=.env server/local.js",
+    "worker": "node --env-file-if-exists=.env server/worker.js"
   },
   "dependencies": {
     "@react-three/drei": "9.114.3",
