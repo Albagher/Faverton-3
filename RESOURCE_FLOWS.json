@@ -1,0 +1,2331 @@
+{
+  "version": 1,
+  "project": "Faverton",
+  "status": "conceptual design",
+  "resourceTypes": {
+    "electricity": {
+      "color": "#EAB308",
+      "label": {
+        "en": "Electricity",
+        "fr": "Électricité"
+      }
+    },
+    "water": {
+      "color": "#3B82F6",
+      "label": {
+        "en": "Water",
+        "fr": "Eau"
+      }
+    },
+    "wastewater": {
+      "color": "#64748B",
+      "label": {
+        "en": "Wastewater",
+        "fr": "Eaux usées"
+      }
+    },
+    "organic": {
+      "color": "#A16207",
+      "label": {
+        "en": "Organic waste",
+        "fr": "Déchets organiques"
+      }
+    },
+    "gas": {
+      "color": "#F97316",
+      "label": {
+        "en": "Biogas",
+        "fr": "Biogaz"
+      }
+    },
+    "nutrients": {
+      "color": "#16A34A",
+      "label": {
+        "en": "Nutrients",
+        "fr": "Nutriments"
+      }
+    },
+    "products": {
+      "color": "#9333EA",
+      "label": {
+        "en": "Products",
+        "fr": "Produits"
+      }
+    },
+    "knowledge": {
+      "color": "#06B6D4",
+      "label": {
+        "en": "Knowledge",
+        "fr": "Connaissances"
+      }
+    },
+    "visitors": {
+      "color": "#FFFFFF",
+      "label": {
+        "en": "Visitors",
+        "fr": "Visiteurs"
+      }
+    },
+    "services": {
+      "color": "#EC4899",
+      "label": {
+        "en": "Services",
+        "fr": "Services"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "id": "solar",
+      "label": {
+        "en": "Solar panels",
+        "fr": "Panneaux solaires"
+      },
+      "category": "energy",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "wind",
+      "label": {
+        "en": "Wind turbine",
+        "fr": "Éolienne"
+      },
+      "category": "energy",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "hydro",
+      "label": {
+        "en": "Hydrokinetic turbine",
+        "fr": "Turbine hydrocinétique"
+      },
+      "category": "energy",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "energy_hub",
+      "label": {
+        "en": "Energy hub",
+        "fr": "Gestion énergétique"
+      },
+      "category": "energy",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "battery",
+      "label": {
+        "en": "Battery storage",
+        "fr": "Batteries"
+      },
+      "category": "energy",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "grid",
+      "label": {
+        "en": "Electricity grid",
+        "fr": "Réseau électrique"
+      },
+      "category": "energy",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "ev",
+      "label": {
+        "en": "EV charging",
+        "fr": "Recharge électrique"
+      },
+      "category": "energy",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "generator",
+      "label": {
+        "en": "Biogas generator",
+        "fr": "Générateur à biogaz"
+      },
+      "category": "energy",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "rain",
+      "label": {
+        "en": "Rainwater collection",
+        "fr": "Collecte pluviale"
+      },
+      "category": "water",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "grey",
+      "label": {
+        "en": "Greywater collection",
+        "fr": "Collecte eaux grises"
+      },
+      "category": "water",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "black",
+      "label": {
+        "en": "Blackwater collection",
+        "fr": "Collecte eaux noires"
+      },
+      "category": "water",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "treatment",
+      "label": {
+        "en": "Water treatment",
+        "fr": "Traitement des eaux"
+      },
+      "category": "water",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "sanitation",
+      "label": {
+        "en": "Blackwater treatment",
+        "fr": "Assainissement"
+      },
+      "category": "water",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "storage",
+      "label": {
+        "en": "Water storage",
+        "fr": "Stockage eau"
+      },
+      "category": "water",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "freshwater",
+      "label": {
+        "en": "External water supply",
+        "fr": "Eau externe"
+      },
+      "category": "water",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "discharge",
+      "label": {
+        "en": "Approved discharge",
+        "fr": "Rejet autorisé"
+      },
+      "category": "water",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "waste",
+      "label": {
+        "en": "Organic waste collection",
+        "fr": "Collecte déchets organiques"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "homebiogas",
+      "label": {
+        "en": "HomeBiogas",
+        "fr": "HomeBiogas"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "gas",
+      "label": {
+        "en": "Biogas distribution",
+        "fr": "Distribution biogaz"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "digestate",
+      "label": {
+        "en": "Digestate treatment",
+        "fr": "Traitement digestat"
+      },
+      "category": "circular",
+      "status": "conditional",
+      "anchor": null
+    },
+    {
+      "id": "nutrients",
+      "label": {
+        "en": "Nutrient preparation",
+        "fr": "Préparation nutriments"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "compost",
+      "label": {
+        "en": "Composting",
+        "fr": "Compostage"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "external_waste",
+      "label": {
+        "en": "Partner organic waste",
+        "fr": "Déchets partenaires"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "external_nutrients",
+      "label": {
+        "en": "External nutrients",
+        "fr": "Nutriments externes"
+      },
+      "category": "circular",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "hydroponics",
+      "label": {
+        "en": "Hydroponics",
+        "fr": "Hydroponie"
+      },
+      "category": "agriculture",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "aquaponics",
+      "label": {
+        "en": "Aquaponics",
+        "fr": "Aquaponie"
+      },
+      "category": "agriculture",
+      "status": "conceptual",
+      "anchor": null
+    },
+    {
+      "id": "fish_feed",
+      "label": {
+        "en": "Fish feed",
+        "fr": "Aliments poissons"
+      },
+      "category": "agriculture",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "orchard",
+      "label": {
+        "en": "Orchard",
+        "fr": "Verger"
+      },
+      "category": "agriculture",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "saffron",
+      "label": {
+        "en": "Saffron greenhouse",
+        "fr": "Serre safran"
+      },
+      "category": "agriculture",
+      "status": "conceptual",
+      "anchor": null
+    },
+    {
+      "id": "microalgae",
+      "label": {
+        "en": "Microalgae",
+        "fr": "Microalgues"
+      },
+      "category": "agriculture",
+      "status": "conceptual",
+      "anchor": null
+    },
+    {
+      "id": "processing",
+      "label": {
+        "en": "Processing",
+        "fr": "Transformation"
+      },
+      "category": "agriculture",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "packaging",
+      "label": {
+        "en": "Packaging",
+        "fr": "Conditionnement"
+      },
+      "category": "agriculture",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "restaurant",
+      "label": {
+        "en": "Restaurant",
+        "fr": "Restaurant"
+      },
+      "category": "commerce",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "shop",
+      "label": {
+        "en": "Farm shop",
+        "fr": "Boutique"
+      },
+      "category": "commerce",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "market",
+      "label": {
+        "en": "Farmers market",
+        "fr": "Marché"
+      },
+      "category": "commerce",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "online",
+      "label": {
+        "en": "Online shop",
+        "fr": "Boutique en ligne"
+      },
+      "category": "commerce",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "distribution",
+      "label": {
+        "en": "Local distribution",
+        "fr": "Distribution locale"
+      },
+      "category": "commerce",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "tiny",
+      "label": {
+        "en": "Tiny houses",
+        "fr": "Tiny houses"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "yurts",
+      "label": {
+        "en": "Yurts",
+        "fr": "Yourtes"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "cowork",
+      "label": {
+        "en": "Green coworking",
+        "fr": "Coworking vert"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "seminar",
+      "label": {
+        "en": "Seminar hall",
+        "fr": "Salle de séminaire"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "training",
+      "label": {
+        "en": "Farmer training",
+        "fr": "Formation agricole"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "artists",
+      "label": {
+        "en": "Artist residency",
+        "fr": "Résidence artistique"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "events",
+      "label": {
+        "en": "Event space",
+        "fr": "Espace événementiel"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "family",
+      "label": {
+        "en": "Family activities",
+        "fr": "Activités familiales"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "festival",
+      "label": {
+        "en": "World culture festival",
+        "fr": "Festival des cultures du monde"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "visitors",
+      "label": {
+        "en": "Visitors",
+        "fr": "Visiteurs"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    },
+    {
+      "id": "farmers",
+      "label": {
+        "en": "External farmers",
+        "fr": "Agriculteurs externes"
+      },
+      "category": "services",
+      "status": "planned",
+      "anchor": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "solar__energy_hub__electricity",
+      "source": "solar",
+      "target": "energy_hub",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Solar panels → Energy hub",
+        "fr": "Électricité : Panneaux solaires → Gestion énergétique"
+      }
+    },
+    {
+      "id": "wind__energy_hub__electricity",
+      "source": "wind",
+      "target": "energy_hub",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Wind turbine → Energy hub",
+        "fr": "Électricité : Éolienne → Gestion énergétique"
+      }
+    },
+    {
+      "id": "hydro__energy_hub__electricity",
+      "source": "hydro",
+      "target": "energy_hub",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Hydrokinetic turbine → Energy hub",
+        "fr": "Électricité : Turbine hydrocinétique → Gestion énergétique"
+      }
+    },
+    {
+      "id": "energy_hub__hydroponics__electricity",
+      "source": "energy_hub",
+      "target": "hydroponics",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Hydroponics",
+        "fr": "Électricité : Gestion énergétique → Hydroponie"
+      }
+    },
+    {
+      "id": "energy_hub__aquaponics__electricity",
+      "source": "energy_hub",
+      "target": "aquaponics",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Aquaponics",
+        "fr": "Électricité : Gestion énergétique → Aquaponie"
+      }
+    },
+    {
+      "id": "energy_hub__orchard__electricity",
+      "source": "energy_hub",
+      "target": "orchard",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Orchard",
+        "fr": "Électricité : Gestion énergétique → Verger"
+      }
+    },
+    {
+      "id": "energy_hub__saffron__electricity",
+      "source": "energy_hub",
+      "target": "saffron",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Saffron greenhouse",
+        "fr": "Électricité : Gestion énergétique → Serre safran"
+      }
+    },
+    {
+      "id": "energy_hub__treatment__electricity",
+      "source": "energy_hub",
+      "target": "treatment",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Water treatment",
+        "fr": "Électricité : Gestion énergétique → Traitement des eaux"
+      }
+    },
+    {
+      "id": "energy_hub__processing__electricity",
+      "source": "energy_hub",
+      "target": "processing",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Processing",
+        "fr": "Électricité : Gestion énergétique → Transformation"
+      }
+    },
+    {
+      "id": "energy_hub__packaging__electricity",
+      "source": "energy_hub",
+      "target": "packaging",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Packaging",
+        "fr": "Électricité : Gestion énergétique → Conditionnement"
+      }
+    },
+    {
+      "id": "energy_hub__restaurant__electricity",
+      "source": "energy_hub",
+      "target": "restaurant",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Restaurant",
+        "fr": "Électricité : Gestion énergétique → Restaurant"
+      }
+    },
+    {
+      "id": "energy_hub__shop__electricity",
+      "source": "energy_hub",
+      "target": "shop",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Farm shop",
+        "fr": "Électricité : Gestion énergétique → Boutique"
+      }
+    },
+    {
+      "id": "energy_hub__tiny__electricity",
+      "source": "energy_hub",
+      "target": "tiny",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Tiny houses",
+        "fr": "Électricité : Gestion énergétique → Tiny houses"
+      }
+    },
+    {
+      "id": "energy_hub__yurts__electricity",
+      "source": "energy_hub",
+      "target": "yurts",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Yurts",
+        "fr": "Électricité : Gestion énergétique → Yourtes"
+      }
+    },
+    {
+      "id": "energy_hub__cowork__electricity",
+      "source": "energy_hub",
+      "target": "cowork",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Green coworking",
+        "fr": "Électricité : Gestion énergétique → Coworking vert"
+      }
+    },
+    {
+      "id": "energy_hub__seminar__electricity",
+      "source": "energy_hub",
+      "target": "seminar",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Seminar hall",
+        "fr": "Électricité : Gestion énergétique → Salle de séminaire"
+      }
+    },
+    {
+      "id": "energy_hub__training__electricity",
+      "source": "energy_hub",
+      "target": "training",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Farmer training",
+        "fr": "Électricité : Gestion énergétique → Formation agricole"
+      }
+    },
+    {
+      "id": "energy_hub__artists__electricity",
+      "source": "energy_hub",
+      "target": "artists",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Artist residency",
+        "fr": "Électricité : Gestion énergétique → Résidence artistique"
+      }
+    },
+    {
+      "id": "energy_hub__events__electricity",
+      "source": "energy_hub",
+      "target": "events",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Event space",
+        "fr": "Électricité : Gestion énergétique → Espace événementiel"
+      }
+    },
+    {
+      "id": "energy_hub__family__electricity",
+      "source": "energy_hub",
+      "target": "family",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Family activities",
+        "fr": "Électricité : Gestion énergétique → Activités familiales"
+      }
+    },
+    {
+      "id": "energy_hub__battery__electricity",
+      "source": "energy_hub",
+      "target": "battery",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Battery storage",
+        "fr": "Électricité : Gestion énergétique → Batteries"
+      }
+    },
+    {
+      "id": "energy_hub__grid__electricity",
+      "source": "energy_hub",
+      "target": "grid",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → Electricity grid",
+        "fr": "Électricité : Gestion énergétique → Réseau électrique"
+      }
+    },
+    {
+      "id": "energy_hub__ev__electricity",
+      "source": "energy_hub",
+      "target": "ev",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Energy hub → EV charging",
+        "fr": "Électricité : Gestion énergétique → Recharge électrique"
+      }
+    },
+    {
+      "id": "battery__energy_hub__electricity",
+      "source": "battery",
+      "target": "energy_hub",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Battery storage → Energy hub",
+        "fr": "Électricité : Batteries → Gestion énergétique"
+      }
+    },
+    {
+      "id": "rain__treatment__water",
+      "source": "rain",
+      "target": "treatment",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Rainwater collection → Water treatment",
+        "fr": "Eau : Collecte pluviale → Traitement des eaux"
+      }
+    },
+    {
+      "id": "grey__treatment__water",
+      "source": "grey",
+      "target": "treatment",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Greywater collection → Water treatment",
+        "fr": "Eau : Collecte eaux grises → Traitement des eaux"
+      }
+    },
+    {
+      "id": "treatment__storage__water",
+      "source": "treatment",
+      "target": "storage",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Water treatment → Water storage",
+        "fr": "Eau : Traitement des eaux → Stockage eau"
+      }
+    },
+    {
+      "id": "freshwater__storage__water",
+      "source": "freshwater",
+      "target": "storage",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: External water supply → Water storage",
+        "fr": "Eau : Eau externe → Stockage eau"
+      }
+    },
+    {
+      "id": "storage__hydroponics__water",
+      "source": "storage",
+      "target": "hydroponics",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Water storage → Hydroponics",
+        "fr": "Eau : Stockage eau → Hydroponie"
+      }
+    },
+    {
+      "id": "storage__aquaponics__water",
+      "source": "storage",
+      "target": "aquaponics",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Water storage → Aquaponics",
+        "fr": "Eau : Stockage eau → Aquaponie"
+      }
+    },
+    {
+      "id": "storage__orchard__water",
+      "source": "storage",
+      "target": "orchard",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Water storage → Orchard",
+        "fr": "Eau : Stockage eau → Verger"
+      }
+    },
+    {
+      "id": "storage__saffron__water",
+      "source": "storage",
+      "target": "saffron",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Water storage → Saffron greenhouse",
+        "fr": "Eau : Stockage eau → Serre safran"
+      }
+    },
+    {
+      "id": "storage__nutrients__water",
+      "source": "storage",
+      "target": "nutrients",
+      "resource": "water",
+      "color": "#3B82F6",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Water: Water storage → Nutrient preparation",
+        "fr": "Eau : Stockage eau → Préparation nutriments"
+      }
+    },
+    {
+      "id": "restaurant__grey__wastewater",
+      "source": "restaurant",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Restaurant → Greywater collection",
+        "fr": "Eaux usées : Restaurant → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "restaurant__black__wastewater",
+      "source": "restaurant",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Restaurant → Blackwater collection",
+        "fr": "Eaux usées : Restaurant → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "tiny__grey__wastewater",
+      "source": "tiny",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Tiny houses → Greywater collection",
+        "fr": "Eaux usées : Tiny houses → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "tiny__black__wastewater",
+      "source": "tiny",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Tiny houses → Blackwater collection",
+        "fr": "Eaux usées : Tiny houses → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "yurts__grey__wastewater",
+      "source": "yurts",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Yurts → Greywater collection",
+        "fr": "Eaux usées : Yourtes → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "yurts__black__wastewater",
+      "source": "yurts",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Yurts → Blackwater collection",
+        "fr": "Eaux usées : Yourtes → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "cowork__grey__wastewater",
+      "source": "cowork",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Green coworking → Greywater collection",
+        "fr": "Eaux usées : Coworking vert → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "cowork__black__wastewater",
+      "source": "cowork",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Green coworking → Blackwater collection",
+        "fr": "Eaux usées : Coworking vert → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "seminar__grey__wastewater",
+      "source": "seminar",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Seminar hall → Greywater collection",
+        "fr": "Eaux usées : Salle de séminaire → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "seminar__black__wastewater",
+      "source": "seminar",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Seminar hall → Blackwater collection",
+        "fr": "Eaux usées : Salle de séminaire → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "artists__grey__wastewater",
+      "source": "artists",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Artist residency → Greywater collection",
+        "fr": "Eaux usées : Résidence artistique → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "artists__black__wastewater",
+      "source": "artists",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Artist residency → Blackwater collection",
+        "fr": "Eaux usées : Résidence artistique → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "events__grey__wastewater",
+      "source": "events",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Event space → Greywater collection",
+        "fr": "Eaux usées : Espace événementiel → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "events__black__wastewater",
+      "source": "events",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Event space → Blackwater collection",
+        "fr": "Eaux usées : Espace événementiel → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "training__grey__wastewater",
+      "source": "training",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Farmer training → Greywater collection",
+        "fr": "Eaux usées : Formation agricole → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "training__black__wastewater",
+      "source": "training",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Farmer training → Blackwater collection",
+        "fr": "Eaux usées : Formation agricole → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "family__grey__wastewater",
+      "source": "family",
+      "target": "grey",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Family activities → Greywater collection",
+        "fr": "Eaux usées : Activités familiales → Collecte eaux grises"
+      }
+    },
+    {
+      "id": "family__black__wastewater",
+      "source": "family",
+      "target": "black",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Family activities → Blackwater collection",
+        "fr": "Eaux usées : Activités familiales → Collecte eaux noires"
+      }
+    },
+    {
+      "id": "black__sanitation__wastewater",
+      "source": "black",
+      "target": "sanitation",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Blackwater collection → Blackwater treatment",
+        "fr": "Eaux usées : Collecte eaux noires → Assainissement"
+      }
+    },
+    {
+      "id": "black__homebiogas__wastewater",
+      "source": "black",
+      "target": "homebiogas",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Blackwater collection → HomeBiogas",
+        "fr": "Eaux usées : Collecte eaux noires → HomeBiogas"
+      }
+    },
+    {
+      "id": "sanitation__discharge__wastewater",
+      "source": "sanitation",
+      "target": "discharge",
+      "resource": "wastewater",
+      "color": "#64748B",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Wastewater: Blackwater treatment → Approved discharge",
+        "fr": "Eaux usées : Assainissement → Rejet autorisé"
+      }
+    },
+    {
+      "id": "hydroponics__waste__organic",
+      "source": "hydroponics",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Hydroponics → Organic waste collection",
+        "fr": "Déchets organiques : Hydroponie → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "aquaponics__waste__organic",
+      "source": "aquaponics",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Aquaponics → Organic waste collection",
+        "fr": "Déchets organiques : Aquaponie → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "orchard__waste__organic",
+      "source": "orchard",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Orchard → Organic waste collection",
+        "fr": "Déchets organiques : Verger → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "saffron__waste__organic",
+      "source": "saffron",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Saffron greenhouse → Organic waste collection",
+        "fr": "Déchets organiques : Serre safran → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "processing__waste__organic",
+      "source": "processing",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Processing → Organic waste collection",
+        "fr": "Déchets organiques : Transformation → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "restaurant__waste__organic",
+      "source": "restaurant",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Restaurant → Organic waste collection",
+        "fr": "Déchets organiques : Restaurant → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "shop__waste__organic",
+      "source": "shop",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Farm shop → Organic waste collection",
+        "fr": "Déchets organiques : Boutique → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "external_waste__waste__organic",
+      "source": "external_waste",
+      "target": "waste",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Partner organic waste → Organic waste collection",
+        "fr": "Déchets organiques : Déchets partenaires → Collecte déchets organiques"
+      }
+    },
+    {
+      "id": "waste__homebiogas__organic",
+      "source": "waste",
+      "target": "homebiogas",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Organic waste collection → HomeBiogas",
+        "fr": "Déchets organiques : Collecte déchets organiques → HomeBiogas"
+      }
+    },
+    {
+      "id": "waste__compost__organic",
+      "source": "waste",
+      "target": "compost",
+      "resource": "organic",
+      "color": "#A16207",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Organic waste: Organic waste collection → Composting",
+        "fr": "Déchets organiques : Collecte déchets organiques → Compostage"
+      }
+    },
+    {
+      "id": "homebiogas__gas__gas",
+      "source": "homebiogas",
+      "target": "gas",
+      "resource": "gas",
+      "color": "#F97316",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Biogas: HomeBiogas → Biogas distribution",
+        "fr": "Biogaz : HomeBiogas → Distribution biogaz"
+      }
+    },
+    {
+      "id": "gas__restaurant__gas",
+      "source": "gas",
+      "target": "restaurant",
+      "resource": "gas",
+      "color": "#F97316",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Biogas: Biogas distribution → Restaurant",
+        "fr": "Biogaz : Distribution biogaz → Restaurant"
+      }
+    },
+    {
+      "id": "gas__generator__gas",
+      "source": "gas",
+      "target": "generator",
+      "resource": "gas",
+      "color": "#F97316",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Biogas: Biogas distribution → Biogas generator",
+        "fr": "Biogaz : Distribution biogaz → Générateur à biogaz"
+      }
+    },
+    {
+      "id": "generator__energy_hub__electricity",
+      "source": "generator",
+      "target": "energy_hub",
+      "resource": "electricity",
+      "color": "#EAB308",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Electricity: Biogas generator → Energy hub",
+        "fr": "Électricité : Générateur à biogaz → Gestion énergétique"
+      }
+    },
+    {
+      "id": "homebiogas__digestate__nutrients",
+      "source": "homebiogas",
+      "target": "digestate",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: HomeBiogas → Digestate treatment",
+        "fr": "Nutriments : HomeBiogas → Traitement digestat"
+      }
+    },
+    {
+      "id": "digestate__nutrients__nutrients",
+      "source": "digestate",
+      "target": "nutrients",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Digestate treatment → Nutrient preparation",
+        "fr": "Nutriments : Traitement digestat → Préparation nutriments"
+      }
+    },
+    {
+      "id": "external_nutrients__nutrients__nutrients",
+      "source": "external_nutrients",
+      "target": "nutrients",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: External nutrients → Nutrient preparation",
+        "fr": "Nutriments : Nutriments externes → Préparation nutriments"
+      }
+    },
+    {
+      "id": "nutrients__hydroponics__nutrients",
+      "source": "nutrients",
+      "target": "hydroponics",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Nutrient preparation → Hydroponics",
+        "fr": "Nutriments : Préparation nutriments → Hydroponie"
+      }
+    },
+    {
+      "id": "nutrients__orchard__nutrients",
+      "source": "nutrients",
+      "target": "orchard",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Nutrient preparation → Orchard",
+        "fr": "Nutriments : Préparation nutriments → Verger"
+      }
+    },
+    {
+      "id": "nutrients__saffron__nutrients",
+      "source": "nutrients",
+      "target": "saffron",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Nutrient preparation → Saffron greenhouse",
+        "fr": "Nutriments : Préparation nutriments → Serre safran"
+      }
+    },
+    {
+      "id": "compost__orchard__nutrients",
+      "source": "compost",
+      "target": "orchard",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Composting → Orchard",
+        "fr": "Nutriments : Compostage → Verger"
+      }
+    },
+    {
+      "id": "compost__saffron__nutrients",
+      "source": "compost",
+      "target": "saffron",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "conditional",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Composting → Saffron greenhouse",
+        "fr": "Nutriments : Compostage → Serre safran"
+      }
+    },
+    {
+      "id": "fish_feed__aquaponics__nutrients",
+      "source": "fish_feed",
+      "target": "aquaponics",
+      "resource": "nutrients",
+      "color": "#16A34A",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Nutrients: Fish feed → Aquaponics",
+        "fr": "Nutriments : Aliments poissons → Aquaponie"
+      }
+    },
+    {
+      "id": "hydroponics__processing__products",
+      "source": "hydroponics",
+      "target": "processing",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Hydroponics → Processing",
+        "fr": "Produits : Hydroponie → Transformation"
+      }
+    },
+    {
+      "id": "hydroponics__restaurant__products",
+      "source": "hydroponics",
+      "target": "restaurant",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Hydroponics → Restaurant",
+        "fr": "Produits : Hydroponie → Restaurant"
+      }
+    },
+    {
+      "id": "hydroponics__shop__products",
+      "source": "hydroponics",
+      "target": "shop",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Hydroponics → Farm shop",
+        "fr": "Produits : Hydroponie → Boutique"
+      }
+    },
+    {
+      "id": "aquaponics__processing__products",
+      "source": "aquaponics",
+      "target": "processing",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Aquaponics → Processing",
+        "fr": "Produits : Aquaponie → Transformation"
+      }
+    },
+    {
+      "id": "aquaponics__restaurant__products",
+      "source": "aquaponics",
+      "target": "restaurant",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Aquaponics → Restaurant",
+        "fr": "Produits : Aquaponie → Restaurant"
+      }
+    },
+    {
+      "id": "aquaponics__shop__products",
+      "source": "aquaponics",
+      "target": "shop",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Aquaponics → Farm shop",
+        "fr": "Produits : Aquaponie → Boutique"
+      }
+    },
+    {
+      "id": "orchard__processing__products",
+      "source": "orchard",
+      "target": "processing",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Orchard → Processing",
+        "fr": "Produits : Verger → Transformation"
+      }
+    },
+    {
+      "id": "orchard__restaurant__products",
+      "source": "orchard",
+      "target": "restaurant",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Orchard → Restaurant",
+        "fr": "Produits : Verger → Restaurant"
+      }
+    },
+    {
+      "id": "orchard__shop__products",
+      "source": "orchard",
+      "target": "shop",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Orchard → Farm shop",
+        "fr": "Produits : Verger → Boutique"
+      }
+    },
+    {
+      "id": "saffron__processing__products",
+      "source": "saffron",
+      "target": "processing",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Saffron greenhouse → Processing",
+        "fr": "Produits : Serre safran → Transformation"
+      }
+    },
+    {
+      "id": "saffron__restaurant__products",
+      "source": "saffron",
+      "target": "restaurant",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Saffron greenhouse → Restaurant",
+        "fr": "Produits : Serre safran → Restaurant"
+      }
+    },
+    {
+      "id": "saffron__shop__products",
+      "source": "saffron",
+      "target": "shop",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Saffron greenhouse → Farm shop",
+        "fr": "Produits : Serre safran → Boutique"
+      }
+    },
+    {
+      "id": "processing__packaging__products",
+      "source": "processing",
+      "target": "packaging",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Processing → Packaging",
+        "fr": "Produits : Transformation → Conditionnement"
+      }
+    },
+    {
+      "id": "processing__restaurant__products",
+      "source": "processing",
+      "target": "restaurant",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Processing → Restaurant",
+        "fr": "Produits : Transformation → Restaurant"
+      }
+    },
+    {
+      "id": "packaging__shop__products",
+      "source": "packaging",
+      "target": "shop",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Packaging → Farm shop",
+        "fr": "Produits : Conditionnement → Boutique"
+      }
+    },
+    {
+      "id": "packaging__market__products",
+      "source": "packaging",
+      "target": "market",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Packaging → Farmers market",
+        "fr": "Produits : Conditionnement → Marché"
+      }
+    },
+    {
+      "id": "packaging__online__products",
+      "source": "packaging",
+      "target": "online",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Packaging → Online shop",
+        "fr": "Produits : Conditionnement → Boutique en ligne"
+      }
+    },
+    {
+      "id": "packaging__distribution__products",
+      "source": "packaging",
+      "target": "distribution",
+      "resource": "products",
+      "color": "#9333EA",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Products: Packaging → Local distribution",
+        "fr": "Produits : Conditionnement → Distribution locale"
+      }
+    },
+    {
+      "id": "hydroponics__training__knowledge",
+      "source": "hydroponics",
+      "target": "training",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Hydroponics → Farmer training",
+        "fr": "Connaissances : Hydroponie → Formation agricole"
+      }
+    },
+    {
+      "id": "aquaponics__training__knowledge",
+      "source": "aquaponics",
+      "target": "training",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Aquaponics → Farmer training",
+        "fr": "Connaissances : Aquaponie → Formation agricole"
+      }
+    },
+    {
+      "id": "energy_hub__training__knowledge",
+      "source": "energy_hub",
+      "target": "training",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Energy hub → Farmer training",
+        "fr": "Connaissances : Gestion énergétique → Formation agricole"
+      }
+    },
+    {
+      "id": "homebiogas__training__knowledge",
+      "source": "homebiogas",
+      "target": "training",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: HomeBiogas → Farmer training",
+        "fr": "Connaissances : HomeBiogas → Formation agricole"
+      }
+    },
+    {
+      "id": "treatment__training__knowledge",
+      "source": "treatment",
+      "target": "training",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Water treatment → Farmer training",
+        "fr": "Connaissances : Traitement des eaux → Formation agricole"
+      }
+    },
+    {
+      "id": "training__seminar__knowledge",
+      "source": "training",
+      "target": "seminar",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Farmer training → Seminar hall",
+        "fr": "Connaissances : Formation agricole → Salle de séminaire"
+      }
+    },
+    {
+      "id": "training__farmers__knowledge",
+      "source": "training",
+      "target": "farmers",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Farmer training → External farmers",
+        "fr": "Connaissances : Formation agricole → Agriculteurs externes"
+      }
+    },
+    {
+      "id": "training__family__knowledge",
+      "source": "training",
+      "target": "family",
+      "resource": "knowledge",
+      "color": "#06B6D4",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Knowledge: Farmer training → Family activities",
+        "fr": "Connaissances : Formation agricole → Activités familiales"
+      }
+    },
+    {
+      "id": "visitors__tiny__visitors",
+      "source": "visitors",
+      "target": "tiny",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Tiny houses",
+        "fr": "Visiteurs : Visiteurs → Tiny houses"
+      }
+    },
+    {
+      "id": "visitors__yurts__visitors",
+      "source": "visitors",
+      "target": "yurts",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Yurts",
+        "fr": "Visiteurs : Visiteurs → Yourtes"
+      }
+    },
+    {
+      "id": "visitors__cowork__visitors",
+      "source": "visitors",
+      "target": "cowork",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Green coworking",
+        "fr": "Visiteurs : Visiteurs → Coworking vert"
+      }
+    },
+    {
+      "id": "visitors__training__visitors",
+      "source": "visitors",
+      "target": "training",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Farmer training",
+        "fr": "Visiteurs : Visiteurs → Formation agricole"
+      }
+    },
+    {
+      "id": "visitors__artists__visitors",
+      "source": "visitors",
+      "target": "artists",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Artist residency",
+        "fr": "Visiteurs : Visiteurs → Résidence artistique"
+      }
+    },
+    {
+      "id": "visitors__festival__visitors",
+      "source": "visitors",
+      "target": "festival",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → World culture festival",
+        "fr": "Visiteurs : Visiteurs → Festival des cultures du monde"
+      }
+    },
+    {
+      "id": "visitors__restaurant__visitors",
+      "source": "visitors",
+      "target": "restaurant",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Restaurant",
+        "fr": "Visiteurs : Visiteurs → Restaurant"
+      }
+    },
+    {
+      "id": "visitors__shop__visitors",
+      "source": "visitors",
+      "target": "shop",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Farm shop",
+        "fr": "Visiteurs : Visiteurs → Boutique"
+      }
+    },
+    {
+      "id": "visitors__family__visitors",
+      "source": "visitors",
+      "target": "family",
+      "resource": "visitors",
+      "color": "#FFFFFF",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Visitors: Visitors → Family activities",
+        "fr": "Visiteurs : Visiteurs → Activités familiales"
+      }
+    },
+    {
+      "id": "tiny__festival__services",
+      "source": "tiny",
+      "target": "festival",
+      "resource": "services",
+      "color": "#EC4899",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Services: Tiny houses → World culture festival",
+        "fr": "Services : Tiny houses → Festival des cultures du monde"
+      }
+    },
+    {
+      "id": "yurts__festival__services",
+      "source": "yurts",
+      "target": "festival",
+      "resource": "services",
+      "color": "#EC4899",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Services: Yurts → World culture festival",
+        "fr": "Services : Yourtes → Festival des cultures du monde"
+      }
+    },
+    {
+      "id": "restaurant__festival__services",
+      "source": "restaurant",
+      "target": "festival",
+      "resource": "services",
+      "color": "#EC4899",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Services: Restaurant → World culture festival",
+        "fr": "Services : Restaurant → Festival des cultures du monde"
+      }
+    },
+    {
+      "id": "artists__festival__services",
+      "source": "artists",
+      "target": "festival",
+      "resource": "services",
+      "color": "#EC4899",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Services: Artist residency → World culture festival",
+        "fr": "Services : Résidence artistique → Festival des cultures du monde"
+      }
+    },
+    {
+      "id": "events__festival__services",
+      "source": "events",
+      "target": "festival",
+      "resource": "services",
+      "color": "#EC4899",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Services: Event space → World culture festival",
+        "fr": "Services : Espace événementiel → Festival des cultures du monde"
+      }
+    },
+    {
+      "id": "shop__festival__services",
+      "source": "shop",
+      "target": "festival",
+      "resource": "services",
+      "color": "#EC4899",
+      "status": "planned",
+      "direction": "forward",
+      "quantity": null,
+      "unit": null,
+      "description": {
+        "en": "Services: Farm shop → World culture festival",
+        "fr": "Services : Boutique → Festival des cultures du monde"
+      }
+    }
+  ]
+}

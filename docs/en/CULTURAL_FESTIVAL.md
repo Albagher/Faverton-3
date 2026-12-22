@@ -1,0 +1,2 @@
+# World Culture Festival
+24 weekends per year, twice monthly, each featuring a different country through food, music and culture. Friday: arrival and dinner. Saturday: breakfast, lunch, dinner and cultural programming. Sunday: breakfast, lunch and departure. Six meals and two nights per event. Connect accommodation, restaurant, farm produce, artists, event space, shop and organic waste recovery. Proposed website calendar: country, dates, menu, artists, availability and booking. Countries, dates, prices and capacity are not yet confirmed.

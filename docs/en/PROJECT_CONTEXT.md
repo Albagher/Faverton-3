@@ -1,0 +1,2 @@
+# Faverton — Green Farmhouse
+A proposed integrated sustainable farm in Normandy, France, combining renewable energy, circular resource management, agriculture, hospitality, coworking, artistic residencies, farmer training and international cultural weekends. The 3D website explains how these activities connect. Location, capacities, costs and permits require validation. Do not describe planned facilities as operational.
