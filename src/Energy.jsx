@@ -53,124 +53,130 @@ const systems = [
   ],
 ];
 
-function Landscape({ index }) {
-  return (
-    <svg viewBox="0 0 160 68" aria-hidden="true">
-      <defs>
-        <linearGradient id={"sky" + index} x2="0" y2="1">
-          <stop
-            stopColor={["#df9462", "#548d99", "#80aab2", "#bd8966"][index]}
-          />
-          <stop offset=".76" stopColor="#ffe2a5" />
-        </linearGradient>
-      </defs>
-      <path fill={"url(#sky" + index + ")"} d="M0 0H160V68H0Z" />
-      <circle cx="126" cy="21" r="13" fill="#fff3c1" />
-      <path fill="#737e61" d="M0 35L33 18L85 42L127 28L160 39V68H0Z" />
-      <path fill="#315744" d="M0 40Q41 29 86 47T160 38V68H0Z" />
-      <path fill="#183c34" d="M0 48Q40 67 160 44V68H0Z" />
-      {index === 0 && (
-        <g stroke="#c6dfd8">
-          <path d="M37 40V61M91 40V58" strokeWidth="4" />
-          <g transform="translate(36 20) skewX(-24)">
-            <rect width="87" height="31" fill="#234260" strokeWidth="2" />
-            <path
-              strokeWidth=".8"
-              d="M0 10H87M0 21H87M17 0V31M35 0V31M52 0V31M70 0V31"
-            />
-          </g>
-        </g>
-      )}
-      {index === 1 && (
-        <>
-          <path
-            fill="#589da2"
-            d="M65 39Q106 43 47 50T21 68H156Q135 56 94 54T85 39Z"
-          />
-          <path stroke="#ffedc5" d="M75 46h13M57 54h20M90 61h27M47 64h16" />
-          <g transform="translate(69 36)" stroke="#ffda92" fill="#24434a">
-            <circle r="20" strokeWidth="3" />
-            {Array.from({ length: 8 }, (_, i) => (
-              <path
-                key={i}
-                transform={"rotate(" + 45 * i + ")"}
-                d="M0 0Q-10 -9 0 -19L4 -16Z"
-                fill="#82c7c1"
-              />
-            ))}
-            <circle r="4" />
-          </g>
-        </>
-      )}
-      {index === 2 &&
-        [42, 92].map((x, i) => (
-          <g
-            key={x}
-            fill="#fff7df"
-            transform={
-              "translate(" +
-              x +
-              " " +
-              (i ? 25 : 32) +
-              ") scale(" +
-              (i ? 1 : 0.65) +
-              ")"
-            }
-          >
-            <path d="M0 0L3 36H-3Z" />
-            {[0, 120, 240].map((a) => (
-              <path
-                key={a}
-                transform={"rotate(" + a + ")"}
-                d="M0 1L-3 -8L1 -24L2 -7Z"
-              />
-            ))}
-            <circle r="3" fill="#bc7c49" />
-          </g>
-        ))}
-      {index === 3 && (
-        <>
-          <path
-            stroke="#ffc777"
-            strokeWidth="3"
-            fill="none"
-            d="M71 37V19H113V50"
-          />
-          <path
-            fill="#142e29"
-            stroke="#a7ca90"
-            d="M19 54Q20 21 45 21H65Q87 21 88 54Z"
-          />
-          <path fill="#62945f" d="M24 50Q26 25 46 25H53Q39 29 38 50Z" />
-          <rect x="98" y="37" width="31" height="21" rx="3" fill="#f3b35c" />
-          <path fill="#23392c" d="M115 39L107 49H113L111 56L120 46H114Z" />
-        </>
-      )}
-    </svg>
-  );
-}
+// Marker centres in the three energy views, in percent.
+const anchors = {
+  farm: [
+    [48, 43],
+    [34, 23],
+    [76, 26],
+    [63, 68],
+  ],
+  map: [
+    [43, 24],
+    [17, 47],
+    [64, 21],
+    [69, 66],
+  ],
+  still: [
+    [39, 43],
+    [17, 48],
+    [29, 27],
+    [54, 51],
+  ],
+};
 
-export default function Energy({ fr }) {
+export default function Energy({ fr, view }) {
   const [active, setActive] = useState(null);
   const items = systems.map((pair) => pair[Number(fr)]);
   const item = items[active];
+  const points = anchors[view];
+  const panel = React.useRef(null);
+  const pins = React.useRef([]);
+  // Prefer a free space next to the selected marker, keeping all four clickable.
+  React.useLayoutEffect(() => {
+    const box = panel.current;
+    if (!box) return;
+    function place() {
+      const area = box.parentElement.getBoundingClientRect();
+      const bounds = pins.current.map((pin) => pin.getBoundingClientRect());
+      const pin = bounds[active];
+      const w = box.offsetWidth,
+        h = box.offsetHeight;
+      const clamp = (n, min, max) => Math.max(min, Math.min(n, max));
+      const cx = pin.left + pin.width / 2 - area.left;
+      const cy = pin.top + pin.height / 2 - area.top;
+      let best = Infinity;
+      for (const x of [
+        pin.right - area.left + 18,
+        pin.left - area.left - w - 18,
+        cx - w / 2,
+        16,
+        area.width - w - 16,
+      ]) {
+        for (const y of [
+          cy - h / 2,
+          cy + 74,
+          cy - h - 52,
+          68,
+          area.height - h - 86,
+        ]) {
+          const left = clamp(x, 16, area.width - w - 16),
+            top = clamp(y, 68, area.height - h - 86);
+          const overlap = bounds.filter(
+            (r) =>
+              r.right - area.left + 8 > left &&
+              r.left - area.left - 8 < left + w &&
+              r.bottom - area.top + 14 > top &&
+              r.top - area.top - 8 < top + h,
+          );
+          const score =
+            overlap.length * 10000 +
+            Math.hypot(left + w / 2 - cx, top + h / 2 - cy);
+          if (score < best) {
+            best = score;
+            box.style.setProperty("--left", left + "px");
+            box.style.setProperty("--top", top + "px");
+          }
+        }
+      }
+    }
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(box);
+    observer.observe(box.parentElement);
+    return () => observer.disconnect();
+  }, [active, view, fr]);
+  function close() {
+    pins.current[active]?.focus({ preventScroll: true });
+    setActive(null);
+  }
   return (
     <section
       className="energy"
+      data-view={view}
       aria-label={fr ? "Énergies renouvelables" : "Renewable energy"}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setActive(null);
+        if (e.key === "Escape") close();
       }}
     >
-      {item && (
-        <article aria-live="polite">
+      <div role="group" aria-label="Sources">
+        {items.map(([name], i) => (
           <button
-            aria-label={fr ? "Fermer" : "Close"}
-            onClick={() => setActive(null)}
+            key={i}
+            className="hotspot"
+            ref={(el) => (pins.current[i] = el)}
+            style={{
+              "--x": points[i][0] + "%",
+              left: points[i][0] + "%",
+              top: points[i][1] + "%",
+            }}
+            aria-expanded={active === i}
+            aria-controls={active === i ? "energy-info" : undefined}
+            onClick={() => setActive(active === i ? null : i)}
           >
+            <span>{name}</span>
+            <b>0{i + 1}</b>
+          </button>
+        ))}
+      </div>
+      {item && (
+        <article key={active} id="energy-info" aria-live="polite" ref={panel}>
+          <button aria-label={fr ? "Fermer" : "Close"} onClick={close}>
             ×
           </button>
-          <h3>{item[0]}</h3>
+          <h3>
+            0{active + 1} · {item[0]}
+          </h3>
           {[item[1], item[3]].filter(Boolean).map((row) => (
             <div key={row}>
               {row.split("|").map((step) => (
@@ -195,18 +201,6 @@ export default function Energy({ fr }) {
           )}
         </article>
       )}
-      <div role="group" aria-label="Sources">
-        {items.map(([name], i) => (
-          <button
-            key={i}
-            aria-pressed={active === i}
-            onClick={() => setActive(active === i ? null : i)}
-          >
-            <Landscape index={i} />
-            {name}
-          </button>
-        ))}
-      </div>
     </section>
   );
 }

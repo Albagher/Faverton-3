@@ -579,7 +579,7 @@ function Atlas({ fr, selected, select, motion, progress }) {
       </div>
       {zones.map(
         (z, i) =>
-          (!selected || selected === z) && (
+          (!selected || (selected === z && z[0] !== "energy")) && (
             <button
               className="pin"
               key={z[0]}
@@ -902,7 +902,7 @@ function App() {
                   ☰ &nbsp; {t("Explore areas", "Explorer les espaces")}
                 </button>
               )}
-              {selected?.[0] === "energy" && <Energy fr={fr} />}
+              {selected?.[0] === "energy" && <Energy fr={fr} view={map ? "map" : failure ? "still" : "farm"} />}
               <span className="note" hidden={walk >= 0}>
                 {t(
                   "Concept model · not a site plan",

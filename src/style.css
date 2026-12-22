@@ -654,43 +654,56 @@ header[hidden] {
 
 .energy {
   position: absolute;
-  bottom: 90px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(94%, 690px);
+  inset: 0;
   z-index: 9;
+  pointer-events: none;
   color: #fff6de;
 }
-.energy > div {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+.energy .hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
 }
-.energy > div button {
-  background: #102a23f5;
-  color: inherit;
-  border: 1px solid #fff5;
-  border-radius: 15px;
-  padding: 0 0 10px;
-  overflow: hidden;
-  font: 600 14px system-ui;
-}
-.energy svg {
-  width: 100%;
+.energy .hotspot span {
   display: block;
-  margin-bottom: 8px;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #10281ff2;
+  color: white;
+  border: 1px solid #fff8;
+  box-shadow: 0 3px 12px #0004;
 }
-.energy > div button:hover,
-.energy > div button[aria-pressed="true"] {
-  background: #ffdf9e;
-  color: #143129;
-  border-color: #ffdf9e;
+.energy .hotspot b {
+  width: 32px;
+  height: 32px;
+  box-shadow:
+    0 0 0 4px #fff5,
+    0 2px 8px #0005;
+}
+.energy .hotspot:is(:hover, [aria-expanded="true"]) span {
+  background: #ffe0a2;
+  color: #142d23;
+}
+.energy .hotspot[aria-expanded="true"] b {
+  background: #142d23;
+  color: #ffe0a2;
+  outline: 2px solid #ffe0a2;
 }
 .energy article {
-  max-width: 490px;
-  max-height: calc(100svh - 285px);
+  position: absolute;
+  pointer-events: auto;
+  width: min(38%, 350px);
+  top: var(--top);
+  left: var(--left);
+  max-height: 60%;
   overflow: auto;
-  margin: 0 auto 10px;
   background: #102a23f7;
   border: 1px solid #ffe6aa66;
   border-radius: 20px;
@@ -713,11 +726,11 @@ header[hidden] {
   margin-top: 6px;
   align-items: center;
 }
-.energy span {
+.energy article span {
   font-size: 12px;
   color: #ffdf9e;
 }
-.energy span + span:before {
+.energy article span + span:before {
   content: "→";
   padding-right: 4px;
 }
@@ -732,50 +745,90 @@ header[hidden] {
 .world:has(.energy article) .graphicsNotice {
   display: none;
 }
-@media (max-width: 620px) {
-  .energy > div {
-    grid-template-columns: repeat(2, 1fr);
+
+.world:has(.energy) .graphicsNotice {
+  top: 8px;
+  bottom: auto;
+  right: 10px;
+  transform: none;
+  max-width: 56%;
+}
+
+@media (max-width: 760px) {
+  .energy .hotspot span {
+    font-size: 11px;
+    padding: 5px 8px;
   }
-  .energy > div button {
-    display: flex;
-    align-items: center;
-    font-size: clamp(10px, 3vw, 14px);
-    padding: 0;
-    gap: 5px;
+  .energy[data-view="still"] .hotspot:nth-child(1) {
+    left: 42% !important;
+    top: 39% !important;
   }
-  .energy svg {
-    width: 35%;
-    height: 50px;
-    margin: 0;
-    background: #183c34;
+  .energy[data-view="still"] .hotspot:nth-child(4) {
+    left: 65% !important;
+    top: 57% !important;
   }
-  .energy article {
-    max-height: calc(100svh - 265px);
-    padding: 13px;
+  .energy[data-view="map"] .hotspot:nth-child(1) {
+    left: 35% !important;
+    top: 28% !important;
+  }
+  .energy[data-view="map"] .hotspot:nth-child(3) {
+    left: 71% !important;
+    top: 19% !important;
+  }
+  .energy .hotspot:nth-child(2) {
+    min-width: 0;
+    left: max(19%, var(--x)) !important;
   }
   .energy ~ .note {
     display: none;
-  }
-  .world:has(.energy) .graphicsNotice {
-    bottom: auto;
-    top: 76px;
   }
 }
-@media (max-height: 500px) {
-  .energy {
-    bottom: 10px;
-    width: 70%;
+@media (max-width: 900px), (max-height: 540px) {
+  .energy:has(article) > div {
+    position: absolute;
+    inset: 10% 0 42%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    place-items: center;
   }
-  .energy svg,
-  .energy ~ .note {
-    display: none;
-  }
-  .energy > div button {
-    padding: 8px 0;
-    font-size: 11px;
-    justify-content: center;
+  .world .energy[data-view]:has(article) > div .hotspot:nth-child(n) {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none;
   }
   .energy article {
-    max-height: calc(100svh - 165px);
+    left: 4%;
+    width: 92%;
+    top: auto;
+    bottom: 10%;
+    padding: 14px;
+    max-height: 32%;
+    font-size: 13px;
+  }
+  .energy h3 {
+    font-size: 22px;
+  }
+  .energy:has(article) ~ .note {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  .energy .hotspot:after,
+  .energy .hotspot:before {
+    display: none;
+  }
+  .energy .hotspot b {
+    width: 22px;
+    height: 22px;
+  }
+  .energy:has(article) > div {
+    inset: 14% 50% 6% 0;
+  }
+  .energy article {
+    left: 50%;
+    width: 48%;
+    max-height: 56%;
+    bottom: 23%;
   }
 }
