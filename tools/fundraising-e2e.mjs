@@ -11,7 +11,7 @@ const env = {
   FUNDRAISING_MODE: "sandbox",
   APP_ORIGIN: "http://localhost:5173",
   SUPABASE_URL: "http://127.0.0.1:4243",
-  SUPABASE_ANON_KEY: "test",
+  SUPABASE_ANON_KEY: "sb_publishable_fixture",
 };
 const stripe = provider(env);
 let params;

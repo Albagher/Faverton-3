@@ -131,13 +131,15 @@ export function Funding({ fr, setFr }) {
         className="fund"
         onCancel={() => (location.hash = "")}
       >
-        <div className="fundTop">
-          <button onClick={() => (location.hash = "")}>← Faverton</button>
-          <button onClick={() => setFr(!fr)}>
-            {fr ? "English" : "Français"}
-          </button>
-        </div>
-        {nav}
+        {open && (
+          <div className="fundTop">
+            <button onClick={() => (location.hash = "")}>← Faverton</button>
+            <button onClick={() => setFr(!fr)}>
+              {fr ? "English" : "Français"}
+            </button>
+          </div>
+        )}
+        {open && nav}
         {open && (
           <div className={page === "admin" ? "consoleGrid" : "fundGrid"}>
             <div>

@@ -41,12 +41,23 @@ const audited = (db, user, action, reference, fn) =>
     );
     return result || { ok: true };
   });
+// Fail closed if a privileged key is accidentally configured as publishable.
+function publicAuth(env) {
+  const key = env.SUPABASE_ANON_KEY,
+    url = env.SUPABASE_URL;
+  if (!key || !url || key === env.SUPABASE_SERVICE_KEY) return null;
+  if (key.startsWith("sb_publishable_")) return { url, key };
+  try {
+    const claims = JSON.parse(
+      Buffer.from(key.split(".")[1], "base64url").toString(),
+    );
+    if (claims.role === "anon") return { url, key };
+  } catch {}
+  return null;
+}
 export async function identity(db, env, token) {
   if (!token) return null;
-  requireThat(
-    env.SUPABASE_URL && env.SUPABASE_ANON_KEY && token.startsWith("Bearer "),
-    401,
-  );
+  requireThat(publicAuth(env) && token.startsWith("Bearer "), 401);
   const r = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
     headers: { authorization: token, apikey: env.SUPABASE_ANON_KEY },
   });
@@ -73,10 +84,7 @@ export async function service(ctx, path, b = {}) {
       user,
       checkout: !!stripe,
       leads: true,
-      auth:
-        env.SUPABASE_URL && env.SUPABASE_ANON_KEY
-          ? { url: env.SUPABASE_URL, key: env.SUPABASE_ANON_KEY }
-          : null,
+      auth: publicAuth(env),
       names: await rows(
         db,
         "select distinct recognition from donations d join payments p on d.id=p.donation where recognition is not null and p.amount>p.refunded limit 50",

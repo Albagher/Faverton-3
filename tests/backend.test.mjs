@@ -248,3 +248,16 @@ test("Failed transaction never increases proceeds", async () => {
   assert.equal(report.failures.length, 1);
   assert.equal(report.payments.length, before);
 });
+test("Privileged Supabase keys cannot become public configuration", async () => {
+  const data = await service(
+    {
+      ...ctx,
+      env: {
+        SUPABASE_URL: "https://example.test",
+        SUPABASE_ANON_KEY: "sb_secret_fixture",
+      },
+    },
+    "public",
+  );
+  assert.equal(data.auth, null);
+});
