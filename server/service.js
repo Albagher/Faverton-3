@@ -97,8 +97,51 @@ export async function service(ctx, path, b = {}) {
   const admin = user.role === "admin",
     finance = admin || user.role === "finance",
     editor = admin || user.role === "editor";
+  if (path === "request") {
+    const r = z
+      .object({
+        item: z.enum([
+          "tiny",
+          "yurts",
+          "workshop",
+          "community",
+          "herbs",
+          "teas",
+        ]),
+        quantity: positive.max(20),
+        requested: z.iso.date(),
+      })
+      .strict()
+      .parse(b);
+    requireThat(r.requested >= new Date().toISOString().slice(0, 10));
+    return audited(db, user, path, r.item, async (tx) => {
+      await tx.query(
+        "insert into requests(owner,item,quantity,requested) values($1,$2,$3,$4)",
+        [user.id, r.item, r.quantity, r.requested],
+      );
+    });
+  }
+  if (path === "review" && admin) {
+    const status = z.enum(["review", "closed"]).parse(b.status);
+    return audited(db, user, path, positive.parse(b.id), async (tx) => {
+      requireThat(
+        (
+          await rows(
+            tx,
+            "update requests set status=$1 where id=$2 returning id",
+            [status, b.id],
+          )
+        ).length,
+      );
+    });
+  }
   if (path === "history")
     return {
+      requests: await rows(
+        db,
+        "select * from requests where owner=$1 order by created desc",
+        [user.id],
+      ),
       payments: await rows(
         db,
         "select p.*,d.campaign,d.frequency,d.active from donations d join payments p on d.id=p.donation where owner=$1 order by p.created desc",
@@ -178,6 +221,10 @@ export async function service(ctx, path, b = {}) {
               tx,
               "select p.*,d.owner,d.campaign,d.frequency from payments p join donations d on d.id=p.donation order by p.created desc",
             ),
+            failures: await rows(
+              tx,
+              "select id,campaign,failed_at from donations where failed_at is not null",
+            ),
             recurring: await rows(
               tx,
               "select id,campaign,amount from donations where active",
@@ -194,6 +241,14 @@ export async function service(ctx, path, b = {}) {
         : {}),
       ...(admin
         ? {
+            requests: await rows(
+              tx,
+              "select * from requests order by created desc",
+            ),
+            observations: await rows(
+              tx,
+              "select * from observations order by measured desc limit 100",
+            ),
             leads: await rows(tx, "select * from leads order by id desc"),
             profiles: await rows(tx, "select * from profiles"),
             audit: await rows(

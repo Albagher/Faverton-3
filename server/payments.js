@@ -160,6 +160,19 @@ export async function webhook({ db, stripe, env }, raw, signature) {
       [event.id, event.type, o.id],
     );
     if (!rows.length) return { duplicate: true };
+    if (
+      ["payment_intent.payment_failed", "invoice.payment_failed"].includes(
+        event.type,
+      )
+    ) {
+      const failed =
+        o.metadata?.faverton ||
+        o.parent?.subscription_details?.metadata?.faverton;
+      if (failed)
+        await tx.query("update donations set failed_at=now() where id=$1", [
+          failed,
+        ]);
+    }
     if (event.type === "payment_intent.succeeded" && o.metadata?.faverton)
       await reconcile(tx, stripe, o.id, o.metadata.faverton);
     if (event.type === "invoice.paid") {

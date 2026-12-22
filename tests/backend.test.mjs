@@ -225,3 +225,25 @@ test("Refund reconciliation and subscription lifecycle", async () => {
   );
   assert.equal((await service(ctx, "dashboard")).recurring.length, 0);
 });
+test("Isolated hospitality and marketplace requests, with no automatic sale", async () => {
+  const data = { item: "herbs", quantity: 2, requested: "2099-12-01" };
+  await service({ ...ctx, user: donor }, "request", data);
+  assert.equal((await service(ctx, "history")).requests.length, 0);
+  const [r] = (await service(ctx, "dashboard")).requests;
+  assert.equal(r.status, "pending");
+  await assert.rejects(
+    service({ ...ctx, user: donor }, "review", { id: r.id, status: "closed" }),
+  );
+  await service(ctx, "review", { id: r.id, status: "review" });
+  assert.equal(
+    (await service({ ...ctx, user: donor }, "history")).requests[0].status,
+    "review",
+  );
+});
+test("Failed transaction never increases proceeds", async () => {
+  const before = (await service(ctx, "dashboard")).payments.length;
+  await webhook(ctx, ...event("evt_failure", "payment_intent.payment_failed"));
+  const report = await service(ctx, "dashboard");
+  assert.equal(report.failures.length, 1);
+  assert.equal(report.payments.length, before);
+});

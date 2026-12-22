@@ -8,6 +8,9 @@ if (
   throw Error("Sandbox only");
 const db = postgres(env.DATABASE_URL);
 try {
+  await db.query(
+    "delete from requests where created<now()-interval '12 months'",
+  );
   await db.query("delete from limits where created<now()-interval '1 day'");
   await db.query(
     "delete from leads where consent_at<now()-interval '12 months'",

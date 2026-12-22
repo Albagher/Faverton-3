@@ -537,6 +537,7 @@ function Account({ info, item, load, t, lang, money, page }) {
               </label>
               <button>{t("Save preferences", "Enregistrer")}</button>
             </form>
+            <Requests {...{ data, t, run }} />
             {data.documents.map((d) => (
               <button key={d.id} onClick={() => run("document", { id: d.id })}>
                 {d.title} · PDF
@@ -796,6 +797,21 @@ function Dashboard({ data, run, t, money, lang, user }) {
             ))}
         </details>
       )}
+      {data.requests && <Requests {...{ data, t, run }} admin />}
+      {data.observations && (
+        <details>
+          <summary>
+            {t("Environmental readings", "Relevés environnementaux")}
+          </summary>
+          {data.observations.length === 0
+            ? t("No recorded measurements.", "Aucune mesure enregistrée.")
+            : data.observations.map((o) => (
+                <p key={o.id}>
+                  {o.node} · {o.measured} · {o.value} {o.metric} · {o.source}
+                </p>
+              ))}
+        </details>
+      )}
       {data.leads &&
         ["invest", "sponsor"].map((channel) => (
           <details key={channel}>
@@ -830,7 +846,7 @@ function Dashboard({ data, run, t, money, lang, user }) {
               ))}
           </details>
         ))}
-      {["profiles", "refunds", "events", "audit"].map(
+      {["profiles", "refunds", "failures", "events", "audit"].map(
         (k) =>
           data[k] && (
             <details key={k}>
@@ -846,5 +862,97 @@ function Dashboard({ data, run, t, money, lang, user }) {
           ),
       )}
     </div>
+  );
+}
+function Requests({ t, data, run, admin }) {
+  const options = {
+    tiny: t("Tiny house", "Maisonnette"),
+    yurts: t("Yurt", "Yourte"),
+    herbs: t("Herbs", "Herbes"),
+    teas: t("Herbal tea", "Tisane"),
+    workshop: t("Workshop", "Atelier"),
+    community: t("Community day", "Journée participative"),
+  };
+  const states = {
+    pending: t("Pending", "En attente"),
+    review: t("Under review", "En étude"),
+    closed: t("Closed", "Fermé"),
+  };
+  return (
+    <details>
+      <summary>
+        {t(
+          "Stays, produce & community requests",
+          "Demandes de séjours, produits et activités",
+        )}
+      </summary>
+      {!admin && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = Object.fromEntries(new FormData(e.target));
+            run("request", { ...f, quantity: +f.quantity });
+          }}
+        >
+          <p>
+            {t(
+              "Test inquiry only. Availability and prices are unconfirmed. No payment or reservation.",
+              "Demande de test. Disponibilité et tarif à confirmer. Sans paiement ni réservation.",
+            )}
+          </p>
+          <label>
+            {t("Interest", "Intérêt")}
+            <select name="item">
+              {Object.entries(options).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t("Units or people", "Unités ou personnes")}
+            <input
+              type="number"
+              required
+              name="quantity"
+              min="1"
+              max="20"
+              defaultValue="1"
+            />
+          </label>
+          <label>
+            Date
+            <input
+              type="date"
+              name="requested"
+              required
+              min={new Date().toISOString().slice(0, 10)}
+            />
+          </label>
+          <button>{t("Register interest", "Signaler mon intérêt")}</button>
+        </form>
+      )}
+      {data.requests.map((r) => (
+        <p key={r.id}>
+          {options[r.item]} × {r.quantity} · {String(r.requested).slice(0, 10)}{" "}
+          · {states[r.status]}
+          {admin && r.status !== "closed" && (
+            <button
+              onClick={() =>
+                run("review", {
+                  id: r.id,
+                  status: r.status === "pending" ? "review" : "closed",
+                })
+              }
+            >
+              {r.status === "pending"
+                ? t("Review", "Examiner")
+                : t("Close", "Clore")}
+            </button>
+          )}
+        </p>
+      ))}
+    </details>
   );
 }

@@ -41,6 +41,17 @@ export async function migrate(db) {
       if (tx.exec) await tx.exec(sql);
       else await tx.query(sql);
     }
+    const next = await tx.query(
+      "insert into faverton_migrations values(2) on conflict do nothing returning version",
+    );
+    if (next.rows.length) {
+      const sql2 = await readFile(
+        new URL("./002.sql", import.meta.url),
+        "utf8",
+      );
+      if (tx.exec) await tx.exec(sql2);
+      else await tx.query(sql2);
+    }
     for (const n of nodes)
       await tx.query(
         "insert into nodes values($1,$2) on conflict(id) do update set definition=excluded.definition",
