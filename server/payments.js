@@ -51,10 +51,19 @@ export async function checkout({ db, stripe, origin, user }, body) {
         prior.campaign === campaign &&
         prior.frequency === frequency &&
         prior.lang === lang &&
-        prior.recognition === (recognize ? name : null) &&
-        !prior.checkout,
+        prior.recognition === (recognize ? name : null),
       409,
     );
+    if (prior.checkout) {
+      const session = await stripe.checkout.sessions.retrieve(prior.checkout);
+      requireThat(
+        session.status === "open" &&
+          session.livemode === false &&
+          new URL(session.url).origin === "https://checkout.stripe.com",
+        409,
+      );
+      return { url: session.url, receipt: session.id };
+    }
   }
   const monthly = frequency === "monthly",
     metadata = { faverton: key };
@@ -90,7 +99,7 @@ export async function checkout({ db, stripe, origin, user }, body) {
     key,
     session.id,
   ]);
-  return { url: session.url };
+  return { url: session.url, receipt: session.id };
 }
 export async function reconcile(
   db,

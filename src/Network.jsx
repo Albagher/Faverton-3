@@ -88,6 +88,7 @@ function Shape({ edge, geometry, animate }) {
   );
 }
 const Diagram = React.memo(function Diagram({
+  trace,
   routes,
   focus,
   animate,
@@ -153,12 +154,9 @@ const Diagram = React.memo(function Diagram({
         )}
         <g opacity={focus ? 1 : 0.82}>
           {routes.map((e) => (
-            <Shape
-              key={e.id}
-              geometry={paths[e.id]}
-              edge={e}
-              animate={animate}
-            />
+            <g key={e.id} opacity={trace && trace !== e.id ? 0.12 : 1}>
+              <Shape geometry={paths[e.id]} edge={e} animate={animate} />
+            </g>
           ))}
         </g>
       </svg>
@@ -220,6 +218,7 @@ export default function Network({
   const focus = nodeId(id);
   const node = byId[focus],
     facility = facilities.find((f) => f.id === id);
+  const [trace, highlight] = useState(null);
   const routes = useMemo(() => visibleEdges(enabled, id), [enabled, id]);
   const total = useMemo(() => visibleEdges(resources, id), [id]);
   const exit = useRef(),
@@ -267,6 +266,7 @@ export default function Network({
         )}
         {!inspect && (
           <Diagram
+            trace={routes.some((e) => e.id === trace) ? trace : null}
             routes={routes}
             focus={id}
             animate={!paused}
@@ -463,7 +463,14 @@ export default function Network({
                   {list.map((e) => (
                     <button
                       key={e.id}
-                      onClick={() => choose(id ? e[field] : e.target)}
+                      onMouseEnter={() => highlight(e.id)}
+                      onMouseLeave={() => highlight(null)}
+                      onFocus={() => highlight(e.id)}
+                      onBlur={() => highlight(null)}
+                      onClick={() => {
+                        highlight(null);
+                        choose(id ? e[field] : e.target);
+                      }}
                     >
                       <i style={{ background: color(e.resource) }} />
                       <span>

@@ -83,6 +83,18 @@ export async function service(ctx, path, b = {}) {
       ),
     };
   }
+  if (path === "receipt") {
+    const checkout = z
+      .string()
+      .regex(/^cs_test_[a-zA-Z0-9_]{8,240}$/)
+      .parse(b.receipt);
+    const [payment] = await rows(
+      db,
+      "select p.created,p.amount,p.refunded,d.campaign from payments p join donations d on p.donation=d.id where d.checkout=$1 and d.consent_at>now()-interval '24 hours' order by p.created limit 1",
+      [checkout],
+    );
+    return { payment: payment || null };
+  }
   if (path === "checkout") return checkout(ctx, b);
   if (path === "leads") {
     const l = lead.parse(b);

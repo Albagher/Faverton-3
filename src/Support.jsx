@@ -125,7 +125,12 @@ export function Funding({ fr, setFr }) {
         <SupportLink fr={fr} />
         {nav}
       </section>
-      <dialog ref={box} className="fund" onCancel={() => (location.hash = "")}>
+      <dialog
+        aria-label={t("Support the Project", "Soutenir le projet")}
+        ref={box}
+        className="fund"
+        onCancel={() => (location.hash = "")}
+      >
         <div className="fundTop">
           <button onClick={() => (location.hash = "")}>← Faverton</button>
           <button onClick={() => setFr(!fr)}>
@@ -169,6 +174,7 @@ export function Funding({ fr, setFr }) {
                   <Contribution {...{ t, page, item, info, lang }} />
                 </>
               )}
+              {page === "thanks" && <Confirmation {...{ t, money }} />}
               {page === "thanks" && (
                 <p>
                   {t(
@@ -193,7 +199,9 @@ export function Funding({ fr, setFr }) {
                         {money(a.amount)} · {a.note[lang]}
                       </p>
                     ))}
-                    <a href={"#donate/" + c.id}>{tabs.donate}</a>
+                    <button onClick={() => (location.hash = "donate/" + c.id)}>
+                      {tabs.donate}
+                    </button>
                   </section>
                 ))}
               {["account", "admin"].includes(page) && (
@@ -220,6 +228,7 @@ export function Funding({ fr, setFr }) {
 function Contribution({ page, item, info, t, lang }) {
   const gift = page === "donate",
     invest = page === "invest";
+  const attempt = useRef(null);
   const [amount, change] = useState("25"),
     [publicName, show] = useState(false),
     [busy, wait] = useState(false),
@@ -229,6 +238,9 @@ function Contribution({ page, item, info, t, lang }) {
     wait(true);
     try {
       const fields = Object.fromEntries(new FormData(e.target));
+      const fingerprint = JSON.stringify([fields, amount, item.id, lang]);
+      if (gift && attempt.current?.fingerprint !== fingerprint)
+        attempt.current = { fingerprint, key: crypto.randomUUID() };
       const data = await api(gift ? "checkout" : "leads", {
         ...fields,
         lang,
@@ -236,12 +248,16 @@ function Contribution({ page, item, info, t, lang }) {
         ...(gift
           ? {
               amount: Math.round(Number(amount) * 100),
-              key: crypto.randomUUID(),
+              key: attempt.current.key,
             }
           : { channel: page }),
       });
-      if (gift) location.assign(data.url);
-      else say(t("Request recorded.", "Demande enregistrée."));
+      if (gift) {
+        try {
+          sessionStorage.setItem("faverton-test", data.receipt);
+        } catch {}
+        location.assign(data.url);
+      } else say(t("Request recorded.", "Demande enregistrée."));
     } catch {
       say(
         t(
@@ -314,14 +330,17 @@ function Contribution({ page, item, info, t, lang }) {
               <input name="name" required maxLength={60} />
             </label>
           )}
-          <a href={"#account/" + item.id}>
+          <button
+            type="button"
+            onClick={() => (location.hash = "account/" + item.id)}
+          >
             {info.user
               ? t("My account", "Mon compte")
               : t(
                   "Optional account for history",
                   "Compte facultatif pour l’historique",
                 )}
-          </a>
+          </button>
         </>
       ) : (
         <>
@@ -954,5 +973,55 @@ function Requests({ t, data, run, admin }) {
         </p>
       ))}
     </details>
+  );
+}
+function Confirmation({ t, money }) {
+  const [p, show] = useState(null);
+  useEffect(() => {
+    let timer,
+      active = true,
+      count = 0;
+    async function poll() {
+      try {
+        const receipt = sessionStorage.getItem("faverton-test");
+        if (!receipt) return;
+        const { payment } = await api("receipt", { receipt });
+        if (!active) return;
+        if (payment) show(payment);
+        else if (++count < 8) timer = setTimeout(poll, 2500);
+      } catch {}
+    }
+    poll();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  return p ? (
+    <button
+      onClick={() =>
+        download(
+          "faverton-test.txt",
+          [
+            "Faverton · TEST",
+            t(
+              "Payment confirmation · no tax receipt",
+              "Confirmation de paiement · aucun reçu fiscal",
+            ),
+            p.campaign,
+            p.created,
+            money(p.amount),
+            t("Refunded", "Remboursé") + " " + money(p.refunded),
+          ].join("\n"),
+        )
+      }
+    >
+      {t(
+        "Download guest confirmation",
+        "Télécharger la confirmation sans compte",
+      )}
+    </button>
+  ) : (
+    <output>{t("Awaiting verification", "Vérification en attente")}</output>
   );
 }

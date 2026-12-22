@@ -207,3 +207,13 @@ body:has(.fund[open]) {
   cursor: pointer;
   padding: 9px;
 }
+.fund button:hover,
+.fund button:focus-visible {
+  color: #fff;
+  background: #23614e;
+}
+.fund :focus-visible,
+a.give:focus-visible {
+  outline: 3px solid #b25820;
+  outline-offset: 3px;
+}

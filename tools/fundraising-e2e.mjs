@@ -18,7 +18,7 @@ let params;
 stripe.checkout.sessions.create = async (p) => {
   params = p;
   return {
-    id: "cs_test",
+    id: "cs_test_fixture123",
     livemode: false,
     url: "https://checkout.stripe.com/fixture",
   };
@@ -105,6 +105,7 @@ try {
     200,
   );
   await p.goto(params.success_url);
+  await d.getByText("Download guest confirmation").waitFor();
   await click("My account");
   if (
     (await d.locator("[name=email]").count()) ||

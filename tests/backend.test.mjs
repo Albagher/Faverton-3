@@ -31,6 +31,7 @@ const gift = {
   consent: "on",
 };
 let value = 2500;
+stripe.checkout.sessions.retrieve = async () => ({ status: "complete" });
 stripe.checkout.sessions.create = async (params) => {
   assert.equal(params.line_items[0].price_data.currency, "eur");
   return {
