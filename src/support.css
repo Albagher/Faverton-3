@@ -1,0 +1,219 @@
+a.give,
+.net a.give {
+  display: inline-block;
+  background: #ffdb91;
+  color: #152f26;
+  text-shadow: none;
+  padding: 12px 18px;
+  font: 600 14px system-ui;
+  border-radius: 32px;
+  text-decoration: none;
+  pointer-events: auto;
+}
+header .give {
+  margin-left: auto;
+}
+header .give + button {
+  margin-left: 0;
+}
+.intro .give {
+  margin-bottom: 6px;
+}
+.fundHome,
+.fund {
+  background: #f8f6ec;
+  color: #173c30;
+  padding: clamp(20px, 5vw, 70px);
+  font: 16px/1.5 system-ui;
+}
+.fundHome {
+  background: #153a2f;
+  color: #faf4de;
+}
+dialog.fund {
+  border: 0;
+  border-radius: 20px;
+  width: min(1080px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding-top: 0;
+  overscroll-behavior: contain;
+}
+.fund::backdrop {
+  background: #061f18d9;
+}
+body:has(.fund[open]) {
+  overflow: hidden;
+}
+.fundTop,
+.fundTabs {
+  display: flex;
+  align-items: center;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+}
+.fundTop {
+  position: sticky;
+  top: 0;
+  justify-content: space-between;
+  background: #f8f6ec;
+  z-index: 2;
+  border-bottom: 1px solid #cad4ca;
+}
+.fund a,
+.fundHome a:not(.give) {
+  color: inherit;
+  text-underline-offset: 5px;
+}
+.fund a[aria-current] {
+  font-weight: bold;
+  text-decoration-thickness: 3px;
+}
+.fundGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.fundGrid > * {
+  min-width: 0;
+}
+.fund img,
+.fund progress,
+.fundHome progress {
+  width: 100%;
+  border-radius: 16px;
+  accent-color: #b38c46;
+}
+.fund img {
+  aspect-ratio: 1.55;
+  object-fit: cover;
+}
+.fundHome progress {
+  max-width: 380px;
+  display: block;
+}
+.fundHome h2,
+.fund h2,
+.fund h3 {
+  font: clamp(28px, 3vw, 46px)/1.08 Georgia;
+  margin: 12px 0 22px;
+  letter-spacing: -0.03em;
+}
+.fund button {
+  color: white;
+  background: #143d30;
+  padding: 11px 16px;
+  font: 600 15px system-ui;
+  border: 0;
+  border-radius: 24px;
+  min-height: 44px;
+}
+.fund button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.fund label,
+.fund form {
+  display: grid;
+  gap: 9px;
+  margin: 10px 0;
+}
+.fund label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.fund input:not([type="checkbox"]),
+.fund select,
+.fund textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #789187;
+  background: white;
+  color: #193529;
+  border-radius: 10px;
+  padding: 12px;
+  font: 16px system-ui;
+}
+.fund input[type="checkbox"] {
+  min-width: 20px;
+  height: 20px;
+  accent-color: #164033;
+}
+.amounts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.amounts button[aria-pressed="false"] {
+  background: #e2e8de;
+  color: #143d30;
+}
+.fund details,
+.fund section {
+  padding: 18px 0;
+  border-top: 1px solid #bbcaba;
+}
+@media (max-width: 850px) {
+  .fundGrid {
+    display: block;
+  }
+  .fundTabs {
+    font-size: 14px;
+    gap: 9px 14px;
+  }
+  .fund img {
+    height: 130px;
+  }
+  .fund h2,
+  .fund h3 {
+    margin: 8px 0;
+  }
+  header .give {
+    position: absolute;
+    right: 4%;
+    top: 68px;
+  }
+  header a.give,
+  .intro a.give {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  body .intro {
+    top: max(110px, 13%);
+  }
+  .intro .give {
+    display: none;
+  }
+}
+.consoleGrid > div:first-child {
+  display: none;
+}
+.consoleGrid {
+  overflow-wrap: anywhere;
+}
+.consoleGrid fieldset,
+.fund form,
+.fund label {
+  min-width: 0;
+}
+.fund output {
+  display: block;
+  font-weight: 600;
+}
+.fund summary {
+  cursor: pointer;
+  padding: 9px;
+}
+.fund button:hover,
+.fund button:focus-visible {
+  color: #fff;
+  background: #23614e;
+}
+.fund :focus-visible,
+a.give:focus-visible {
+  outline: 3px solid #b25820;
+  outline-offset: 3px;
+}

@@ -1,3 +1,4 @@
+import {addFacilities} from "./Facilities.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
   canopy,
@@ -260,14 +261,14 @@ function build(zone, scans, lite) {
     }
     for (const [x, z] of [
       [-9.4, 2.45],
-      [-10.6, 7.3],
-      [-2.12, 6.1],
+      [-11.25, 8.95],
+      [-1.28, 6.84],
       [1.1, 5.85],
-      [10, 2],
+      [12.7, 2],
       [11, 7],
       [-3, -6],
-      [2, -8],
-      [9, -9],
+      [-.48, -9.8],
+      [11.8, -10.6],
       [-8, -10],
       [-5, 2],
       [2, 3],
@@ -915,6 +916,7 @@ function build(zone, scans, lite) {
         );
     }
   }
+  if (!zone) addFacilities({box,post,ball,add,wood,cream,slate,steel});
   const wind = { value: 0 };
   for (const { type, material, items } of Object.values(batches)) {
     const mat = new T.MeshStandardMaterial(

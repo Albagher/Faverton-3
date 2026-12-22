@@ -1,0 +1,2 @@
+# Faverton — Green Farmhouse
+Projet de ferme durable intégrée en Normandie, associant énergies renouvelables, gestion circulaire des ressources, agriculture, hébergement, coworking, résidences artistiques, formation agricole et week-ends culturels internationaux. Le site 3D explique leurs interactions. Localisation, capacités, coûts et autorisations restent à valider. Ne pas présenter les installations prévues comme opérationnelles.
