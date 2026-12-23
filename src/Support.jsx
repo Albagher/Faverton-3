@@ -1,3 +1,4 @@
+import { allowed } from "../shared/access.js";
 import { Market, Orders, Management } from "./Commerce.jsx";
 import React, { useEffect, useState, useRef } from "react";
 import { campaigns } from "./campaigns.js";
@@ -15,17 +16,16 @@ export function SupportLink({ fr, id }) {
   );
 }
 
-export async function api(path, data, bearer) {
-  const auth = bearer ? { Authorization: "Bearer " + bearer } : {};
+export async function api(path, data) {
   const r = await fetch(
     "/api/" + path,
     data
       ? {
           method: "POST",
-          headers: { ...auth, "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         }
-      : { headers: auth },
+      : {},
   );
   if (!r.ok) throw Error(r.status);
   return r.json();
@@ -33,7 +33,8 @@ export async function api(path, data, bearer) {
 export function Funding({ fr, setFr }) {
   const [hash, set] = useState(location.hash),
     [info, load] = useState({});
-  const [page, id] = hash.slice(1).split("/");
+  const [route, id] = hash.slice(1).split("/");
+  const page = route === "login" ? "account" : route;
   const open = [
     "donate",
     "invest",
@@ -55,9 +56,17 @@ export function Funding({ fr, setFr }) {
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
+    let active = true;
     api("public")
-      .then(load)
-      .catch(() => load({}));
+      .then((next) => {
+        if (active) load(next);
+      })
+      .catch(() => {
+        if (active) load({});
+      });
+    return () => {
+      active = false;
+    };
   }, [open, page]);
   useEffect(() => {
     if (open) {
@@ -68,6 +77,29 @@ export function Funding({ fr, setFr }) {
         ?.focus();
     } else box.current.close();
   }, [hash]);
+  useEffect(() => {
+    if (!info.user) return;
+    let active = true;
+    async function check() {
+      const result = await api("session").catch(() => ({ user: null }));
+      if (!active) return;
+      if (
+        result.user?.id !== info.user.id ||
+        result.user?.role !== info.user.role
+      ) {
+        load((old) => ({ ...old, user: result.user }));
+      }
+    }
+    const timer = setInterval(check, 30000);
+    window.addEventListener("focus", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [info.user]);
   const list = info.campaigns?.length ? info.campaigns : campaigns;
   const item = list.find((c) => c.id === id) || list[0];
   const money = (n) =>
@@ -165,7 +197,9 @@ export function Funding({ fr, setFr }) {
               {progress(item)}
             </div>
             <div key={hash}>
-              <h3 tabIndex="-1">{tabs[page]}</h3>
+              <h3 tabIndex="-1">
+                {page === "admin" ? "Administration" : tabs[page]}
+              </h3>
               {market && (
                 <Market {...{ info, load, t, lang, page, money, api }} />
               )}
@@ -220,7 +254,10 @@ export function Funding({ fr, setFr }) {
                   </section>
                 ))}
               {["account", "admin"].includes(page) && (
-                <Account {...{ load, item, info, t, lang, money, page }} />
+                <Account
+                  key={[page, info.user?.id, info.user?.role].join("-")}
+                  {...{ load, item, info, t, lang, money, page }}
+                />
               )}
               <details>
                 <summary>
@@ -432,7 +469,10 @@ function Account({ info, item, load, t, lang, money, page }) {
     [msg, say] = useState("");
   const { auth, user } = info;
   const admin = page === "admin";
-  const reload = () => api(admin ? "dashboard" : "history").then(show);
+  const target = admin ? "dashboard" : "history";
+  const access = allowed(user, target);
+  const [pending, wait] = useState(false);
+  const reload = () => api(target).then(show);
   const error = () =>
     say(
       t(
@@ -441,25 +481,29 @@ function Account({ info, item, load, t, lang, money, page }) {
       ),
     );
   useEffect(() => {
-    if (user) reload().catch(error);
-  }, [user, page]);
+    if (!access) return;
+    let current = true;
+    api(target)
+      .then((d) => {
+        if (current) show(d);
+      })
+      .catch((e) => {
+        if (!current) return;
+        show(null);
+        if (["401", "403"].includes(e.message))
+          load((old) => ({ ...old, user: null }));
+        else error();
+      });
+    return () => {
+      current = false;
+    };
+  }, [target, access]);
   async function login(e) {
     e.preventDefault();
     const fields = Object.fromEntries(new FormData(e.target));
     try {
-      const r = await fetch(
-        auth.url + "/auth/v1/" + (sent ? "verify" : "otp"),
-        {
-          method: "POST",
-          headers: { apikey: auth.key, "Content-Type": "application/json" },
-          body: JSON.stringify(
-            sent
-              ? { ...fields, type: "email" }
-              : { ...fields, create_user: true },
-          ),
-        },
-      );
-      if (!r.ok) throw Error();
+      wait(true);
+      await api(sent ? "login" : "otp", fields);
       if (!sent) {
         set(true);
         say(
@@ -470,11 +514,23 @@ function Account({ info, item, load, t, lang, money, page }) {
         );
         return;
       }
-      await api("login", {}, (await r.json()).access_token);
-      load(await api("public"));
-      say("");
-    } catch {
-      error();
+      const next = await api("public");
+      if (!next.user) throw Error();
+      load(next);
+    } catch (e) {
+      say(
+        e.message === "429"
+          ? t(
+              "Too many attempts. Try later.",
+              "Trop de tentatives. Réessayez plus tard.",
+            )
+          : t(
+              "Sign-in failed. Check your email and code or request a new one.",
+              "Connexion impossible. Vérifiez le courriel et le code ou demandez un nouveau code.",
+            ),
+      );
+    } finally {
+      wait(false);
     }
   }
   async function run(action, body) {
@@ -498,7 +554,7 @@ function Account({ info, item, load, t, lang, money, page }) {
         );
         return;
       }
-      if (e.message === "401") {
+      if (["401", "403"].includes(e.message)) {
         show(null);
         load(await api("public"));
         return;
@@ -511,21 +567,34 @@ function Account({ info, item, load, t, lang, money, page }) {
       <form onSubmit={login}>
         <label>
           Email
-          <input type="email" name="email" readOnly={sent} required />
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            readOnly={sent || pending}
+            required
+          />
         </label>
         {sent && (
           <label>
             Code
-            <input name="token" autoComplete="one-time-code" required />
+            <input
+              name="token"
+              inputMode="numeric"
+              pattern="[0-9]{6,10}"
+              autoComplete="one-time-code"
+              required
+            />
           </label>
         )}
-        <button>
+        <button disabled={pending}>
           {sent
             ? t("Sign in", "Connexion")
             : t("Send sign-in code", "Envoyer le code de connexion")}
         </button>
         {sent && (
           <button
+            disabled={pending}
             type="button"
             onClick={() => {
               set(false);
@@ -562,7 +631,17 @@ function Account({ info, item, load, t, lang, money, page }) {
       </button>{" "}
       <a href={"#donate/" + item.id}>{t("Donate", "Faire un don")}</a>
       <output aria-live="polite">{msg}</output>
-      {data &&
+      {!access && (
+        <p role="alert">
+          {t(
+            "Staff access required. Your account is still available.",
+            "Accès réservé à l’équipe. Votre compte reste accessible.",
+          )}{" "}
+          <a href="#account">{t("Open my account", "Ouvrir mon compte")}</a>
+        </p>
+      )}
+      {access &&
+        data &&
         (admin ? (
           <Dashboard {...{ data, run, t, money, lang, user }} />
         ) : (
@@ -587,7 +666,7 @@ function Account({ info, item, load, t, lang, money, page }) {
               <button>{t("Save profile", "Enregistrer le profil")}</button>
             </form>
             <Orders {...{ data, t, lang, money, run }} />
-            {["admin", "editor", "finance"].includes(user.role) && (
+            {allowed(user, "dashboard") && (
               <p>
                 <a href="#admin">Administration</a>
               </p>

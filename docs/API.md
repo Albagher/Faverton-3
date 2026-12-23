@@ -1,12 +1,12 @@
 # Sandbox API and database / API et base de test
 
-Vite proxies /api to the local Node server. On Vercel the entry is [api/[action].js](../api/%5Baction%5D.js). Use same-origin JSON POST, except Stripe sends raw signed bytes. GET responses are private and uncached. Supply a Supabase access token as a Bearer token for authenticated operations. The server verifies it via Auth and reads the role from PostgreSQL. Errors expose a numeric status only. Typical errors are 400 for invalid input, 401 for missing authentication, 403 for denied access, 409 for conflicting state, 429 for throttling and 503 for disabled services.
+Vite proxies /api to the local Node server. On Vercel the entry is [api/[action].js](../api/%5Baction%5D.js). Use same-origin JSON POST, except Stripe sends raw signed bytes. GET responses are private and uncached. The browser uses an HttpOnly session. API clients can also supply a Supabase bearer token. The server verifies it via Auth and reads the role from PostgreSQL. Errors expose a numeric status only. Typical errors are 400 for invalid input, 401 for missing authentication, 403 for denied access, 409 for conflicting state, 429 for throttling and 503 for disabled services.
 
-Vite transmet /api à Node. Les écritures JSON exigent la même origine, sauf les événements Stripe signés. Les réponses privées ne sont pas mises en cache. Fournir le jeton Supabase dans Authorization (Bearer). Le serveur vérifie le jeton avec Auth puis lit le rôle en base. Les erreurs ne renvoient que le code HTTP.
+Vite transmet /api à Node. Les écritures JSON exigent la même origine, sauf les événements Stripe signés. Les réponses privées ne sont pas mises en cache. Le navigateur utilise une session HttpOnly. Les clients API peuvent également utiliser un jeton Supabase (Bearer). Le serveur vérifie le jeton avec Auth puis lit le rôle en base. Les erreurs ne renvoient que le code HTTP.
 
 | Route under /api | Access / Accès | Contract / Contrat |
 |---|---|---|
-| GET public | All / Tous | Campaign catalogue, approved test figures, recognition, public auth config, optional own profile / Catalogue, chiffres de test publiés, noms consentis et profil courant |
+| GET public | All / Tous | Campaign catalogue, approved test figures, recognition, available login method, optional own profile / Catalogue, chiffres de test publiés, noms consentis et profil courant |
 | POST checkout | Guest or member / Visiteur ou membre | UUID key, campaign, integer amount in EUR cents (100–1000000), frequency once or monthly, lang en/fr, consent "on". Signed-in members can add recognize "on" and name. Returns hosted URL and receipt capability / Montant en centimes, consentement requis, nom public facultatif avec compte |
 | POST receipt | Checkout session holder / Détenteur de la session | receipt from checkout in same tab, valid 24 hours from creation. Returns first verified amount and date without contact details / Première confirmation sans coordonnées |
 | POST webhook | Stripe | Stripe-Signature, test events only / Événements de test signés |
@@ -41,7 +41,8 @@ All actions below use same-origin JSON POST under /api. No live orders or charge
 
 | Action | Access / Accès | Contract / Contrat |
 |---|---|---|
-| login | Verified email / Courriel vérifié | Exchange a verified Supabase bearer token for a 30-minute HttpOnly session. / Échanger le jeton Supabase vérifié contre une session de 30 minutes. |
+| otp | Public | POST email for a Supabase code. / Envoyer un code Supabase par courriel. |
+| login | Verified email / Courriel vérifié | POST email and token, or use a Supabase bearer token. Issues a 30-minute HttpOnly cookie. / Envoyer email et token ou un jeton Supabase. Cookie HttpOnly de 30 minutes. |
 | logout | Current browser / Navigateur actuel | Revoke the current application cookie and session. / Révoquer la session locale et son cookie. |
 | profile | Member / Membre | displayName, 1–80 characters / caractères |
 | access | Admin | id, role (donor, investor, editor, finance), suspended boolean. Revokes application sessions. No modifying administrators or yourself. / Ferme les sessions. Impossible de modifier les administrateurs ou son propre compte. |
@@ -53,3 +54,9 @@ All actions below use same-origin JSON POST under /api. No live orders or charge
 GET public returns listed offers and future slots. GET history returns the member’s purchases. GET dashboard includes all listings, orders and bookings only for administrators. A pending purchase reserves capacity immediately. Cancellation restores it once. Payment is outside this workflow. No automatic expiry of pending purchases is configured.
 
 GET public renvoie les offres publiées et les créneaux futurs. GET history fournit les achats du membre. Seuls les administrateurs voient l’ensemble des commandes et réservations dans GET dashboard. La demande réserve immédiatement le stock ou la capacité. L’annulation le restitue une seule fois. Aucun paiement ni délai d’expiration automatique des demandes.
+
+[Supabase setup / Configuration Supabase](wiki/Supabase.md) · [Direct access restrictions / Restrictions des accès directs](../server/004.sql)
+
+GET /api/session returns the current profile or null. Private APIs check the role in PostgreSQL on every request. Authentication failures use HTTP 401 and insufficient permissions use 403.
+
+GET /api/session renvoie le profil courant ou null. Les routes privées vérifient le rôle dans PostgreSQL à chaque requête. Une authentification absente donne 401 et des droits insuffisants donnent 403.

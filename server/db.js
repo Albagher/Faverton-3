@@ -33,7 +33,12 @@ export async function migrate(db) {
     await tx.query(
       "create table if not exists faverton_migrations(version integer primary key)",
     );
-    for (const [index, file] of ["001.sql", "002.sql", "003.sql"].entries()) {
+    for (const [index, file] of [
+      "001.sql",
+      "002.sql",
+      "003.sql",
+      "004.sql",
+    ].entries()) {
       const { rows } = await tx.query(
         "insert into faverton_migrations values($1) on conflict do nothing returning version",
         [index + 1],

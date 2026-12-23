@@ -75,6 +75,9 @@ const event = (
   ];
 };
 before(async () => {
+  await db.exec(
+    "create role anon; create role authenticated; alter default privileges grant all on tables to anon,authenticated; alter default privileges grant all on sequences to anon,authenticated;",
+  );
   await migrate(db);
   await migrate(db);
   await db.query(
@@ -395,4 +398,30 @@ test("Expired sessions and suspended accounts lose access even with a matching c
   );
   await db.query("update profiles set suspended=true where id=$1", [donor.id]);
   assert.equal((await get()).status, 401);
+});
+test("Supabase browser roles have no direct grants on private tables or sequences", async () => {
+  const { rows } =
+    await db.query(`select relname from pg_class c join pg_namespace n on c.relnamespace=n.oid where n.nspname='public' and
+ ((c.relkind='r' and (not relrowsecurity or has_table_privilege('authenticated',c.oid,'select, insert, update, delete, truncate') or has_table_privilege('anon',c.oid,'select, insert, update, delete, truncate')))
+ or (c.relkind='S' and (has_sequence_privilege('anon',c.oid,'usage') or has_sequence_privilege('authenticated',c.oid,'usage'))))`);
+  assert.deepEqual(rows, []);
+});
+test("Signed-in users only receive their role-specific dashboard sections", async () => {
+  for (const role of ["donor", "investor", "editor", "finance", "admin"]) {
+    const user = { id: crypto.randomUUID(), role };
+    await db.query("insert into profiles(id,role) values($1,$2)", [
+      user.id,
+      role,
+    ]);
+    const request = service({ ...ctx, user }, "dashboard");
+    if (["donor", "investor"].includes(role)) {
+      await assert.rejects(request, { status: 403 });
+      continue;
+    }
+    const data = await request;
+    assert.equal(!!data.profiles, role === "admin");
+    assert.equal(!!data.payments, role !== "editor");
+    assert.equal(!!data.leads, role === "admin");
+    assert.equal(!!data.purchases, role === "admin");
+  }
 });

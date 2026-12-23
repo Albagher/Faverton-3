@@ -1,7 +1,8 @@
 import { session } from "./sessions.js";
 import { createHash } from "node:crypto";
 import { ZodError } from "zod";
-import { identity, service } from "./service.js";
+import { identity, emailAuth } from "./auth.js";
+import { service } from "./service.js";
 import { provider, webhook, requireThat } from "./payments.js";
 export function handler(db, env, stripe = provider(env)) {
   return async (req, res) => {
@@ -20,7 +21,7 @@ export function handler(db, env, stripe = provider(env)) {
       );
       const post = req.method === "POST";
       requireThat(
-        ["public", "history", "dashboard"].includes(path)
+        ["public", "history", "dashboard", "session"].includes(path)
           ? req.method === "GET"
           : post,
         405,
@@ -46,7 +47,7 @@ export function handler(db, env, stripe = provider(env)) {
             await webhook(ctx, raw, req.headers["stripe-signature"]),
           ),
         );
-      if (["leads", "checkout", "login", "place"].includes(path)) {
+      if (["leads", "checkout", "login", "otp", "place"].includes(path)) {
         const ip =
           (env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null) ||
           req.socket.remoteAddress;
@@ -59,17 +60,21 @@ export function handler(db, env, stripe = provider(env)) {
           "insert into limits(bucket) values($1) on conflict(bucket) do update set hits=limits.hits+1 returning hits",
           [key],
         );
-        requireThat(r.hits <= 15, 429);
+        requireThat(r.hits <= (path === "otp" ? 5 : 15), 429);
       }
-      ctx.user = await identity(db, env, req.headers.authorization);
+      const body = post ? JSON.parse(raw.toString()) : {};
+      let bearer = req.headers.authorization;
+      if (path === "otp" || (path === "login" && !bearer)) {
+        bearer = await emailAuth(env, path, body);
+        if (path === "otp") return res.end(JSON.stringify({ ok: true }));
+      }
+      ctx.user = await identity(db, env, bearer);
       ctx.user = await session(db, req, res, origin, path, ctx.user);
+      if (path === "session")
+        return res.end(JSON.stringify({ user: ctx.user }));
       if (path === "login" || path === "logout")
         return res.end(JSON.stringify({ ok: true }));
-      const result = await service(
-        ctx,
-        path,
-        post ? JSON.parse(raw.toString()) : {},
-      );
+      const result = await service(ctx, path, body);
       res.end(JSON.stringify(result));
     } catch (e) {
       res.statusCode =

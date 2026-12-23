@@ -2,6 +2,8 @@
 
 [Wiki](README.md) · [API and schema / API et schéma](../API.md) · [Configuration](../../.env.example)
 
+[Supabase Auth and protected routes · Connexion et accès protégés](Supabase.md)
+
 ## English
 
 Choose **Support the Project** on the overview or inside Resource flows. Select one of 13 initiatives, then choose a one-time or monthly EUR test gift. The amount is validated on the server. Supporters are anonymous to the public by default. A verified account is optional and allows explicit name publication, withdrawal, preferences and payment history. Stripe still collects checkout details. A guest can download the first verified confirmation from the return page in the same tab for up to 24 hours. No tax certificates are issued.

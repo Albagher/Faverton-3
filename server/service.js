@@ -1,3 +1,5 @@
+import { allowed } from "../shared/access.js";
+import { publicAuth } from "./auth.js";
 import { manage, actions, purchases, catalogue } from "./commerce.js";
 import { z } from "zod";
 import { checkout, requireThat, reconcile } from "./payments.js";
@@ -42,37 +44,6 @@ const audited = (db, user, action, reference, fn) =>
     );
     return result || { ok: true };
   });
-// Fail closed if a privileged key is accidentally configured as publishable.
-function publicAuth(env) {
-  const key = env.SUPABASE_ANON_KEY,
-    url = env.SUPABASE_URL;
-  if (!key || !url || key === env.SUPABASE_SERVICE_KEY) return null;
-  if (key.startsWith("sb_publishable_")) return { url, key };
-  try {
-    const claims = JSON.parse(
-      Buffer.from(key.split(".")[1], "base64url").toString(),
-    );
-    if (claims.role === "anon") return { url, key };
-  } catch {}
-  return null;
-}
-export async function identity(db, env, token) {
-  if (!token) return null;
-  requireThat(publicAuth(env) && token.startsWith("Bearer "), 401);
-  const r = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
-    headers: { authorization: token, apikey: env.SUPABASE_ANON_KEY },
-  });
-  requireThat(r.ok, 401);
-  const account = await r.json();
-  requireThat(account.email_confirmed_at, 401);
-  const id = z.uuid().parse(account.id);
-  await db.query("insert into profiles(id) values($1) on conflict do nothing", [
-    id,
-  ]);
-  const [profile] = await rows(db, "select * from profiles where id=$1", [id]);
-  requireThat(!profile.suspended, 403);
-  return profile;
-}
 export async function service(ctx, path, b = {}) {
   const { db, user, stripe, env, origin } = ctx;
   if (path === "public") {
@@ -88,7 +59,7 @@ export async function service(ctx, path, b = {}) {
       user,
       checkout: !!stripe,
       leads: true,
-      auth: publicAuth(env),
+      auth: publicAuth(env) ? { method: "email" } : null,
       names: await rows(
         db,
         "select distinct recognition from donations d join payments p on d.id=p.donation where recognition is not null and p.amount>p.refunded limit 50",
@@ -118,6 +89,7 @@ export async function service(ctx, path, b = {}) {
     return { ok: true };
   }
   requireThat(user, 401);
+  requireThat(allowed(user, path), 403);
   if (actions.includes(path)) return manage(ctx, path, b);
   const admin = user.role === "admin",
     finance = admin || user.role === "finance",
