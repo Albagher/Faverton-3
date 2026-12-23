@@ -261,3 +261,113 @@ test("Privileged Supabase keys cannot become public configuration", async () => 
   );
   assert.equal(data.auth, null);
 });
+const member = { ...ctx, user: donor };
+const product = {
+  kind: "product",
+  code: "mint",
+  label: { en: "Mint", fr: "Menthe" },
+  price: 350,
+  available: 1,
+  listed: true,
+};
+const slot = {
+  ...product,
+  kind: "service",
+  code: "seminar",
+  starts: "2099-01-02T10:00:00Z",
+  ends: "2099-01-02T11:00:00Z",
+};
+function reserve(offer, kind = "product") {
+  return {
+    key: crypto.randomUUID(),
+    kind,
+    lines: [{ offer, price: 350, quantity: 1 }],
+  };
+}
+test("Profile changes cannot grant privileges, staff changes revoke sessions and protect administrators", async () => {
+  await assert.rejects(
+    service(member, "profile", { displayName: "Test", role: "admin" }),
+  );
+  await service(member, "profile", { displayName: "Test" });
+  const change = { id: donor.id, role: "donor", suspended: true };
+  await assert.rejects(service(member, "access", change));
+  await assert.rejects(service(ctx, "access", { ...change, id: admin.id }));
+  await db.query("insert into sessions(digest,owner) values('old',$1)", [
+    donor.id,
+  ]);
+  await service(ctx, "access", change);
+  assert.equal((await db.query("select * from sessions")).rows.length, 0);
+  await service(ctx, "access", { ...change, suspended: false });
+});
+test("Concurrent capacity claims, duplicate submissions and cancellation release exactly once", async () => {
+  await assert.rejects(service(member, "offer", slot));
+  const { id } = await service(ctx, "offer", slot);
+  await assert.rejects(
+    service(ctx, "offer", { ...slot, starts: "2099-01-02T10:30:00Z" }),
+    { status: 409 },
+  );
+  const a = reserve(id, "service"),
+    b = reserve(id, "service");
+  const results = await Promise.allSettled(
+    [a, b].map((x) => service(member, "place", x)),
+  );
+  assert.equal(results.filter((x) => x.status === "fulfilled").length, 1);
+  const win = [a, b][results.findIndex((x) => x.status === "fulfilled")];
+  assert.equal((await service(member, "place", win)).id, win.key);
+  await assert.rejects(
+    service(member, "transition", { key: win.key, state: "confirmed" }),
+  );
+  await service(ctx, "transition", { key: win.key, state: "confirmed" });
+  await service(member, "transition", { key: win.key, state: "cancelled" });
+  await assert.rejects(
+    service(member, "transition", { key: win.key, state: "cancelled" }),
+  );
+  assert.equal(
+    (await service(ctx, "public")).offers.find((o) => o.id === id).available,
+    1,
+  );
+});
+test("Cart atomicity, price validation, stale stock edits, history isolation and fulfillment", async () => {
+  const { id } = await service(ctx, "offer", product);
+  const second = await service(ctx, "offer", {
+    ...product,
+    code: "tea",
+    available: 0,
+  });
+  const buy = reserve(id);
+  await assert.rejects(
+    service(member, "place", {
+      ...buy,
+      lines: [...buy.lines, ...reserve(second.id).lines],
+    }),
+  );
+  await assert.rejects(
+    service(member, "place", {
+      ...buy,
+      lines: [{ ...buy.lines[0], price: 1 }],
+    }),
+  );
+  await assert.rejects(service({ ...ctx, user: null }, "place", buy));
+  await service(member, "place", buy);
+  const edit = {
+    id,
+    version: 1,
+    available: 2,
+    price: 400,
+    label: product.label,
+    listed: false,
+  };
+  await assert.rejects(service(ctx, "inventory", edit), { status: 409 });
+  await service(ctx, "inventory", { ...edit, version: 2 });
+  assert.equal(
+    (await service(member, "history")).purchases.find((x) => x.id === buy.key)
+      .total,
+    350,
+  );
+  assert.equal((await service(ctx, "history")).purchases.length, 0);
+  await service(ctx, "transition", { key: buy.key, state: "confirmed" });
+  await service(ctx, "transition", { key: buy.key, state: "completed" });
+  await assert.rejects(
+    service(member, "transition", { key: buy.key, state: "cancelled" }),
+  );
+});

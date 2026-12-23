@@ -29,28 +29,19 @@ export function postgres(url) {
   };
 }
 export async function migrate(db) {
-  const sql = await readFile(new URL("./001.sql", import.meta.url), "utf8");
   await db.transaction(async (tx) => {
     await tx.query(
       "create table if not exists faverton_migrations(version integer primary key)",
     );
-    const { rows } = await tx.query(
-      "insert into faverton_migrations values(1) on conflict do nothing returning version",
-    );
-    if (rows.length) {
+    for (const [index, file] of ["001.sql", "002.sql", "003.sql"].entries()) {
+      const { rows } = await tx.query(
+        "insert into faverton_migrations values($1) on conflict do nothing returning version",
+        [index + 1],
+      );
+      if (!rows.length) continue;
+      const sql = await readFile(new URL(file, import.meta.url), "utf8");
       if (tx.exec) await tx.exec(sql);
       else await tx.query(sql);
-    }
-    const next = await tx.query(
-      "insert into faverton_migrations values(2) on conflict do nothing returning version",
-    );
-    if (next.rows.length) {
-      const sql2 = await readFile(
-        new URL("./002.sql", import.meta.url),
-        "utf8",
-      );
-      if (tx.exec) await tx.exec(sql2);
-      else await tx.query(sql2);
     }
     for (const n of nodes)
       await tx.query(

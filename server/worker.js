@@ -8,6 +8,7 @@ if (
   throw Error("Sandbox only");
 const db = postgres(env.DATABASE_URL);
 try {
+  await db.query("delete from sessions where expires<=now()");
   await db.query(
     "delete from requests where created<now()-interval '12 months'",
   );

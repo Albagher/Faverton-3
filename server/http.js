@@ -1,3 +1,4 @@
+import { session } from "./sessions.js";
 import { createHash } from "node:crypto";
 import { ZodError } from "zod";
 import { identity, service } from "./service.js";
@@ -45,7 +46,7 @@ export function handler(db, env, stripe = provider(env)) {
             await webhook(ctx, raw, req.headers["stripe-signature"]),
           ),
         );
-      if (["leads", "checkout"].includes(path)) {
+      if (["leads", "checkout", "login", "place"].includes(path)) {
         const ip =
           (env.VERCEL ? req.headers["x-vercel-forwarded-for"] : null) ||
           req.socket.remoteAddress;
@@ -61,6 +62,9 @@ export function handler(db, env, stripe = provider(env)) {
         requireThat(r.hits <= 15, 429);
       }
       ctx.user = await identity(db, env, req.headers.authorization);
+      ctx.user = await session(db, req, res, origin, path, ctx.user);
+      if (path === "login" || path === "logout")
+        return res.end(JSON.stringify({ ok: true }));
       const result = await service(
         ctx,
         path,

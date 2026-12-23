@@ -1,3 +1,4 @@
+import { manage, actions, purchases, catalogue } from "./commerce.js";
 import { z } from "zod";
 import { checkout, requireThat, reconcile } from "./payments.js";
 const text = z.string().trim().min(1).max(1500);
@@ -68,13 +69,16 @@ export async function identity(db, env, token) {
   await db.query("insert into profiles(id) values($1) on conflict do nothing", [
     id,
   ]);
-  return (await rows(db, "select * from profiles where id=$1", [id]))[0];
+  const [profile] = await rows(db, "select * from profiles where id=$1", [id]);
+  requireThat(!profile.suspended, 403);
+  return profile;
 }
 export async function service(ctx, path, b = {}) {
   const { db, user, stripe, env, origin } = ctx;
   if (path === "public") {
     const data = await rows(db, metrics);
     return {
+      offers: await catalogue(db),
       campaigns: data.map((c) => ({
         ...c.content,
         ...(c.published
@@ -114,6 +118,7 @@ export async function service(ctx, path, b = {}) {
     return { ok: true };
   }
   requireThat(user, 401);
+  if (actions.includes(path)) return manage(ctx, path, b);
   const admin = user.role === "admin",
     finance = admin || user.role === "finance",
     editor = admin || user.role === "editor";
@@ -157,6 +162,7 @@ export async function service(ctx, path, b = {}) {
   }
   if (path === "history")
     return {
+      purchases: await purchases(db, user.id),
       requests: await rows(
         db,
         "select * from requests where owner=$1 order by created desc",
@@ -261,6 +267,8 @@ export async function service(ctx, path, b = {}) {
         : {}),
       ...(admin
         ? {
+            purchases: await purchases(tx, null),
+            offers: await catalogue(tx, true),
             requests: await rows(
               tx,
               "select * from requests order by created desc",
