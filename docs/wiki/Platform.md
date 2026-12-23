@@ -39,3 +39,13 @@ Choisir **Soutenir le projet** depuis la ferme ou les flux. Sélectionner une de
 Depuis Mon compte, les éditeurs gèrent les textes bilingues et la publication. Les titres et descriptions sont publics dès l’enregistrement. La finance suit les paiements, remboursements, dépenses, engagements mensuels et exports en centimes. L’administrateur suit également les contacts, profils, demandes, relevés et journaux. Contrôler tout remboursement postérieur à une dépense.
 
 Lancer `npm test` et `npm run build`. Avec Vite sur localhost:5173, arrêter l’API puis lancer `npm run test:e2e` avec Chromium. Les services locaux sur les ports 4242 et 4243 simulent les prestataires. Vérifier séparément le paiement Stripe de test, la connexion Supabase, le stockage privé et les courriels hébergés.
+
+## Calendar and farm shop / Calendrier et boutique
+
+Use **My account** to sign in by email and edit your profile. The app session lasts 30 minutes and survives refresh. Sign out on shared devices. **Administration → Manage users** can suspend a member or change a non-admin role. A trusted database operator must provision the first administrator. Keep the Supabase identity and application access settings aligned.
+
+In **Inventory and calendar**, enter a unique product code or a consistent code for each bookable resource. A resource cannot have overlapping slots. Enter dates in UTC. Customers see Paris time. Publish only test offers. Quantity means remaining stock or places, excluding pending and confirmed orders. Existing requests for information remain separate. Use **Bookings and orders** to review each new submission. Complete services only after their end. No stock, dates or prices are seeded.
+
+Dans **Mon compte**, se connecter par code envoyé par courriel et modifier le profil. La session dure 30 minutes et persiste après actualisation. Se déconnecter sur un appareil partagé. **Administration → Gérer les utilisateurs** permet de suspendre un membre ou de modifier son rôle hors administration. L’opérateur de la base crée le premier administrateur. Vérifier également les droits dans Supabase.
+
+Dans **Stocks et calendrier**, choisir un code unique par produit ou un code stable par ressource réservable. Les créneaux d’une même ressource ne peuvent se chevaucher. Saisir les horaires en UTC, affichés au public à l’heure de Paris. Publier uniquement des offres de test. Saisir la quantité restante après déduction des demandes en attente et confirmées. Les demandes de renseignements restent distinctes. Dans **Réservations et commandes**, examiner les demandes et terminer les services après leur fin. Aucun stock, date ou prix prédéfini.

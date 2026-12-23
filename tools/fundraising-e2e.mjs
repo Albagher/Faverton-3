@@ -107,15 +107,10 @@ try {
   await p.goto(params.success_url);
   await d.getByText("Download guest confirmation").waitFor();
   await click("My account");
-  if (
-    (await d.locator("[name=email]").count()) ||
-    !(await d.getByText("Sign out").count())
-  ) {
-    await d.locator("[name=email]").fill("user@example.test");
-    await click("Send sign-in code");
-    await d.locator("[name=token]").fill("123456");
-    await click("Sign in");
-  }
+  await d.getByText("Sign out").waitFor();
+  await d.locator("[name=displayName]").fill("Demo");
+  await click("Save profile");
+  await d.getByText("Saved", { exact: true }).waitFor();
   await Promise.all([
     p.waitForEvent("download"),
     click("Download confirmation"),
@@ -123,6 +118,46 @@ try {
   await click("Administration");
   await d.getByText(/Net funds.*50/).waitFor();
   await Promise.all([p.waitForEvent("download"), click("CSV · EUR cents")]);
+  await click("Inventory and calendar");
+
+  const create = async (kind, code) => {
+    await d.locator("select[name=kind]").selectOption(kind);
+    if (kind === "service") {
+      await d.locator("[name=starts]").fill("2099-01-02T10:00");
+      await d.locator("[name=ends]").fill("2099-01-02T11:00");
+    }
+    for (const [k, v] of Object.entries({
+      code,
+      en: code,
+      fr: code,
+      price: "5",
+      available: "2",
+    }))
+      await d.locator("form:has(input[name=code]) [name=" + k + "]").fill(v);
+    await d.locator("form:has(input[name=code]) [name=listed]").check();
+    await click("Create listing");
+    await d
+      .locator("summary")
+      .filter({ hasText: code + " · 2" })
+      .waitFor();
+  };
+  await create("product", "mint");
+  await create("service", "classroom");
+  await click("Farm shop");
+  await d.locator(".market select").selectOption("2");
+  await click("Submit order");
+  await d.getByText(/Submitted for review/).waitFor();
+  await click("Bookings");
+  await d.locator(".market select").selectOption("1");
+  await d.getByRole("button", { name: /Book ·/ }).click();
+  await d.getByText(/Submitted for review/).waitFor();
+  await click("My account");
+  await click("Bookings and orders (2)");
+  assert.equal(await d.locator("[name=displayName]").inputValue(), "Demo");
+  await click("Administration");
+  await click("Bookings and orders (2)");
+  await d.getByRole("button", { name: "Confirm", exact: true }).first().click();
+  await d.getByText(/Confirmed ·/).waitFor();
   await click("Investors");
   await d.locator(".fundTabs a").nth(2).click();
   await d.locator("[name=name]").fill("Test");
@@ -131,6 +166,16 @@ try {
   await d.locator("[name=consent]").check();
   await click("Send inquiry");
   await d.getByText("Request recorded.").waitFor();
+  await click("My account");
+  await click("Sign out");
+  await d.getByText("Send sign-in code").waitFor();
+  assert.equal(
+    (await p.request.get(env.APP_ORIGIN + "/api/dashboard")).status(),
+    401,
+  );
+  console.log(
+    "PASS profile, cookie session, inventory, basket, calendar, booking, confirmation and logout",
+  );
   console.log(
     "PASS facility, OTP, checkout, signed webhook, history, downloads, admin report and investor lead",
   );

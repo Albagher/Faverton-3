@@ -371,3 +371,28 @@ test("Cart atomicity, price validation, stale stock edits, history isolation and
     service(member, "transition", { key: buy.key, state: "cancelled" }),
   );
 });
+test("Expired sessions and suspended accounts lose access even with a matching cookie", async () => {
+  const { createHash } = await import("node:crypto");
+  const cookie = "demo-browser";
+  const hash = createHash("sha256").update(cookie).digest("hex");
+  const get = () =>
+    fetch(base + "history", {
+      headers: { cookie: "faverton_local=" + cookie },
+    });
+  await db.query("insert into sessions(digest,owner) values($1,$2)", [
+    hash,
+    donor.id,
+  ]);
+  assert.equal((await get()).status, 200);
+  await db.query(
+    "update sessions set expires=now()-interval '1 minute' where digest=$1",
+    [hash],
+  );
+  assert.equal((await get()).status, 401);
+  await db.query(
+    "update sessions set expires=now()+interval '1 minute' where digest=$1",
+    [hash],
+  );
+  await db.query("update profiles set suspended=true where id=$1", [donor.id]);
+  assert.equal((await get()).status, 401);
+});

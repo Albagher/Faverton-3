@@ -1,3 +1,4 @@
+import { Market, Orders, Management } from "./Commerce.jsx";
 import React, { useEffect, useState, useRef } from "react";
 import { campaigns } from "./campaigns.js";
 import "./support.css";
@@ -13,8 +14,8 @@ export function SupportLink({ fr, id }) {
     </a>
   );
 }
-let bearer = "";
-export async function api(path, data) {
+
+export async function api(path, data, bearer) {
   const auth = bearer ? { Authorization: "Bearer " + bearer } : {};
   const r = await fetch(
     "/api/" + path,
@@ -41,7 +42,10 @@ export function Funding({ fr, setFr }) {
     "admin",
     "thanks",
     "transparency",
+    "shop",
+    "booking",
   ].includes(page);
+  const market = ["booking", "shop"].includes(page);
   const box = useRef();
   const lang = fr ? "fr" : "en",
     t = (a, b) => (fr ? b : a);
@@ -54,12 +58,14 @@ export function Funding({ fr, setFr }) {
     api("public")
       .then(load)
       .catch(() => load({}));
-  }, [open]);
+  }, [open, page]);
   useEffect(() => {
     if (open) {
       box.current.showModal();
       box.current.scrollTop = 0;
-      box.current.querySelector("h2")?.focus();
+      box.current
+        .querySelector(market || page === "admin" ? "h3" : "h2")
+        ?.focus();
     } else box.current.close();
   }, [hash]);
   const list = info.campaigns?.length ? info.campaigns : campaigns;
@@ -74,6 +80,8 @@ export function Funding({ fr, setFr }) {
     sponsor: t("Sponsorship", "Mécénat"),
     invest: t("Become an Investor", "Devenir investisseur"),
     transparency: t("Transparency", "Transparence"),
+    booking: t("Bookings", "Réservations"),
+    shop: t("Farm shop", "Boutique"),
     account: t("My account", "Mon compte"),
   };
   const progress = (c) => (
@@ -141,7 +149,9 @@ export function Funding({ fr, setFr }) {
         )}
         {open && nav}
         {open && (
-          <div className={page === "admin" ? "consoleGrid" : "fundGrid"}>
+          <div
+            className={page === "admin" || market ? "consoleGrid" : "fundGrid"}
+          >
             <div>
               <img src={item.image} alt={item[lang]} />
               <small>
@@ -155,7 +165,10 @@ export function Funding({ fr, setFr }) {
               {progress(item)}
             </div>
             <div key={hash}>
-              <h3>{tabs[page]}</h3>
+              <h3 tabIndex="-1">{tabs[page]}</h3>
+              {market && (
+                <Market {...{ info, load, t, lang, page, money, api }} />
+              )}
               {["donate", "sponsor", "invest"].includes(page) && (
                 <>
                   <label>
@@ -457,11 +470,10 @@ function Account({ info, item, load, t, lang, money, page }) {
         );
         return;
       }
-      bearer = "" + (await r.json()).access_token;
+      await api("login", {}, (await r.json()).access_token);
       load(await api("public"));
       say("");
     } catch {
-      bearer = "";
       error();
     }
   }
@@ -475,7 +487,22 @@ function Account({ info, item, load, t, lang, money, page }) {
       await reload();
       load(await api("public"));
       say(t("Saved", "Enregistré"));
-    } catch {
+      return true;
+    } catch (e) {
+      if (e.message === "409") {
+        say(
+          t(
+            "Conflict. Refresh and check dates and stock.",
+            "Conflit. Actualisez et vérifiez les dates et le stock.",
+          ),
+        );
+        return;
+      }
+      if (e.message === "401") {
+        show(null);
+        load(await api("public"));
+        return;
+      }
       error();
     }
   }
@@ -497,6 +524,17 @@ function Account({ info, item, load, t, lang, money, page }) {
             ? t("Sign in", "Connexion")
             : t("Send sign-in code", "Envoyer le code de connexion")}
         </button>
+        {sent && (
+          <button
+            type="button"
+            onClick={() => {
+              set(false);
+              say("");
+            }}
+          >
+            {t("Use another email or resend", "Changer d’adresse ou renvoyer")}
+          </button>
+        )}
         <output>{msg}</output>
       </form>
     ) : (
@@ -508,8 +546,13 @@ function Account({ info, item, load, t, lang, money, page }) {
   return (
     <>
       <button
-        onClick={() => {
-          bearer = "";
+        onClick={async () => {
+          try {
+            await api("logout", {});
+          } catch {
+            error();
+            return;
+          }
           show(null);
           load({});
           location.reload();
@@ -524,6 +567,26 @@ function Account({ info, item, load, t, lang, money, page }) {
           <Dashboard {...{ data, run, t, money, lang, user }} />
         ) : (
           <>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                run("profile", {
+                  displayName: e.target.elements.displayName.value,
+                });
+              }}
+            >
+              <label>
+                {t("Profile name", "Nom du profil")}
+                <input
+                  name="displayName"
+                  maxLength={80}
+                  required
+                  defaultValue={user.display_name}
+                />
+              </label>
+              <button>{t("Save profile", "Enregistrer le profil")}</button>
+            </form>
+            <Orders {...{ data, t, lang, money, run }} />
             {["admin", "editor", "finance"].includes(user.role) && (
               <p>
                 <a href="#admin">Administration</a>
@@ -648,6 +711,7 @@ function Dashboard({ data, run, t, money, lang, user }) {
   return (
     <div>
       <h2>Administration · TEST</h2>
+      {data.profiles && <Management {...{ t, lang, data, run, user, money }} />}
       {data.payments && (
         <section>
           <h3>
@@ -867,7 +931,7 @@ function Dashboard({ data, run, t, money, lang, user }) {
               ))}
           </details>
         ))}
-      {["profiles", "refunds", "failures", "events", "audit"].map(
+      {["refunds", "failures", "events", "audit"].map(
         (k) =>
           data[k] && (
             <details key={k}>
